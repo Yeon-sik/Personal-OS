@@ -1,6 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import type { FinanceDailySummary } from "@personal-os/data/sync";
-import { formatKoreanDate } from "../../fitness/fitnessDate";
+import { formatKoreanDate } from "@personal-os/domain/dates";
 import { formatKrw } from "../../finance/financeCalendar";
 
 interface FinanceDailyCardProps {

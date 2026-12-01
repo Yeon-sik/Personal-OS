@@ -1,7 +1,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { describe, expect, it, vi } from "vitest";
 import { HomePanel } from "./HomePanel";
-import { getRecordsForDate } from "../records/recordAggregation";
+import { getRecordsForDate } from "@personal-os/data/records";
 import { emptySnapshot, entity, projection, task } from "./testFixtures";
 
 describe("HomePanel entry points", () => {

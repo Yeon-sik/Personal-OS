@@ -1,6 +1,6 @@
-import type { Task } from "../../types";
+import type { Task } from "@personal-os/domain/entities";
 import { normalizeActionFields } from "@personal-os/domain/actions";
-import { calendarDate, exactInstant, addDays } from "./actionTime";
+import { calendarDate, exactInstant, addDays } from "@personal-os/domain/action-time";
 
 export type ActionRole = "PLAN" | "WINDOW" | "DEADLINE" | "EVENT";
 export const ROLE_LABELS: Record<ActionRole, string> = { PLAN: "계획", WINDOW: "접수기간", DEADLINE: "마감", EVENT: "시험·행사" };

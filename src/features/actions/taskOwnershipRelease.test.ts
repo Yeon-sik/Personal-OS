@@ -19,7 +19,7 @@ import {
   type SnapshotTransport,
   type TaskRow,
 } from "@personal-os/data/testing";
-import { softDeleteTask } from "../tasks/taskService";
+import { softDeleteTask } from "@personal-os/domain/tasks";
 import { ACTION_IMPORT_EXAMPLE } from "./actionExample";
 import { applyImportedTasks, editAction, parseActionImport, prepareImport, type ImportOutcome } from "./actionImport";
 

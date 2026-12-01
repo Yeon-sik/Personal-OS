@@ -9,7 +9,7 @@ import {
 import { Check, CheckSquare, Plus } from "lucide-react";
 import type { Task, TaskDetailsChanges } from "../../types";
 import { filterChecklistTasks, groupCompletedTasks, TASK_CATEGORIES, type TaskListStatus } from "./taskPlanningPresentation";
-import { formatLocalDate } from "../fitness/fitnessDate";
+import { formatLocalDate } from "@personal-os/domain/dates";
 import { ChecklistTaskList } from "./components/ChecklistTaskList";
 import {
   TaskDraftForm,

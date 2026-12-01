@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { makeWorkoutRecord } from "@personal-os/data/testing";
 import type {
   FitnessSummaryProjectionV2,
-  LocalDataSnapshot,
   MealRecord,
   Task,
   WeightRecord,
-} from "../../types";
+} from "@personal-os/domain/entities";
+import type { LocalDataSnapshot } from "./storage";
 import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 import {
   getCalendarMarkers,
@@ -15,7 +15,7 @@ import {
   getProductivitySeries,
   getRecordsForDate,
   getWeightRecordsForDisplay,
-} from "./recordAggregation";
+} from "@personal-os/data/records";
 
 const liveWorkout: FitnessSummaryProjectionV2 = {
   id: "workout-live",

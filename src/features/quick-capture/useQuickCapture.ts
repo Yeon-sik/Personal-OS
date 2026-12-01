@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { formatLocalDate } from "../fitness/fitnessDate";
+import { formatLocalDate } from "@personal-os/domain/dates";
 import {
   DEFAULT_QUICK_CAPTURE_SHORTCUT,
   getGlobalShortcutRegistrationState,
-} from "../../lib/desktop/shortcuts";
+} from "@personal-os/platform/desktop/shortcuts";
 import {
   getDesktopQuickCaptureShortcutStatus,
   listenForDesktopQuickCaptureOpen,
   type DesktopQuickCaptureShortcutStatus,
-} from "../../lib/desktop/quickCapture";
+} from "@personal-os/platform/desktop/quickCapture";
 import {
   parseQuickCaptureDraft,
   type QuickCaptureMode,
@@ -17,13 +17,8 @@ import {
 const SHORTCUT_STORAGE_KEY = "yeonsik-note:quick-capture-shortcut";
 
 interface UseQuickCaptureOptions {
-  onAddMemo: (date: string, title: string, content: string) => void;
-  onAddTask: (
-    text: string,
-    dueDate: string | null,
-    dueTime: string | null,
-    plannedDate?: string | null,
-  ) => void;
+  onAddMemo: (date: string, title: string, content: string) => Promise<void>;
+  onAddTask: (date: string, text: string) => Promise<void>;
 }
 
 function loadShortcutPreference(): string {
@@ -94,7 +89,7 @@ export function useQuickCapture({
   }, []);
 
   const saveDraft = useCallback(
-    (draft: string, selectedMode: QuickCaptureMode) => {
+    async (draft: string, selectedMode: QuickCaptureMode) => {
       const parsedDraft = parseQuickCaptureDraft(draft, selectedMode);
 
       if (!parsedDraft) {
@@ -104,9 +99,9 @@ export function useQuickCapture({
       const today = formatLocalDate();
 
       if (parsedDraft.mode === "memo") {
-        onAddMemo(today, parsedDraft.title, parsedDraft.content);
+        await onAddMemo(today, parsedDraft.title, parsedDraft.content);
       } else {
-        onAddTask(parsedDraft.content, null, null, today);
+        await onAddTask(today, parsedDraft.content);
       }
 
       setIsOpen(false);

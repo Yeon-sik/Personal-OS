@@ -3,9 +3,9 @@ import { createEmptySnapshot } from "@personal-os/data/storage";
 import { initializeSyncState, trackLocalChanges } from "@personal-os/data/sync";
 import type { Task } from "../../types";
 import { sameActionContent } from "@personal-os/domain/actions";
-import { createTask, updateTask } from "./taskService";
+import { createTask, updateTask } from "@personal-os/domain/tasks";
 import { editTaskDetails, normalizeTaskPlanningFields, validateTaskPlanning } from "@personal-os/domain/task-planning";
-import { applyPreparedTaskTransition, prepareTaskTransition, recurrenceDate } from "./taskRecurrence";
+import { applyPreparedTaskTransition, prepareTaskTransition, recurrenceDate } from "@personal-os/domain/recurrence";
 
 afterEach(() => vi.useRealTimers());
 function task(changes: Partial<Task> = {}): Task {

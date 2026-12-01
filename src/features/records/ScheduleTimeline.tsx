@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Task } from "../../types";
-import { ROLE_LABELS } from "../actions/actionCalendar";
-import { addDays, calendarDate } from "../actions/actionTime";
+import { ROLE_LABELS } from "@personal-os/domain/action-calendar";
+import { addDays, calendarDate } from "@personal-os/domain/action-time";
 import { minuteLabel, timelineDays, timelineLayout, type TimelineEntry } from "./scheduleTimelineModel";
 
 interface Props {

@@ -73,6 +73,7 @@ export function reconcileDeadlineNotifications(
   tasks: readonly DeadlineTask[], settings: DeadlineSettings, now: string, scope: string,
   previouslyOwned: readonly OwnedDeadlineNotification[], unavailableIds: readonly number[] = [],
   hash: (key: string) => number = stableNotificationId,
+  maxPending = Infinity,
 ): DeadlinePlan {
   const desired = new Map<string, Omit<OwnedDeadlineNotification, "id" | "applied">>();
   const issues: string[] = [];
@@ -96,6 +97,11 @@ export function reconcileDeadlineNotifications(
         }
       } catch { issues.push(`${task.id}: 일정 날짜·시간대를 확인하세요.`); }
     }
+  }
+  if (desired.size > maxPending) {
+    const byTime = [...desired.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.key.localeCompare(b.key));
+    for (const row of byTime.slice(maxPending)) desired.delete(row.key);
+    issues.push(`가까운 예약 ${maxPending}개를 먼저 등록합니다. 앱을 다시 열면 다음 알림을 채웁니다.`);
   }
   const prior = new Map(previouslyOwned.map(row => [row.key, row]));
   const occupied = new Set([...unavailableIds, ...previouslyOwned.map(row => row.id)]);

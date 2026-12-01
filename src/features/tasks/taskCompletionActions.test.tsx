@@ -5,7 +5,7 @@ import { initializeSyncState, trackLocalChanges } from "@personal-os/data/sync";
 import type { LocalDataSnapshot } from "../../types";
 import { useActionActions, type ActionActions } from "../actions/useActionActions";
 import { useTaskActions, type TaskActions } from "./useTaskActions";
-import { createTask } from "./taskService";
+import { createTask } from "@personal-os/domain/tasks";
 
 let renderer: ReactTestRenderer | undefined;
 afterEach(() => { if (renderer) act(() => renderer!.unmount()); });

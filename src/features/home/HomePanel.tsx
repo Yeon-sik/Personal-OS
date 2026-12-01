@@ -3,15 +3,15 @@ import { useMemo } from "react";
 import type { LocalDataSnapshot } from "../../types";
 import type { SyncStatus } from "@personal-os/data/sync";
 import { getSyncStatusLabel } from "../../components/syncStatusPresentation";
-import { formatKoreanDate } from "../fitness/fitnessDate";
+import { formatKoreanDate } from "@personal-os/domain/dates";
 import { getFitnessSummary } from "../fitness-summary/fitnessSummary";
-import { getRecordsForDate } from "../records/recordAggregation";
+import { getRecordsForDate } from "@personal-os/data/records";
 import { BriefMetric } from "../records/components/InteractiveRecordsMetrics";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { AgendaPanel } from "./AgendaPanel";
 import { ConnectedAppsPanel, type ConnectedAppsPanelProps } from "./ConnectedAppsPanel";
 import { useCurrentTime } from "./useCurrentTime";
-import { calendarDate } from "../actions/actionTime";
+import { calendarDate } from "@personal-os/domain/action-time";
 
 export interface HomePanelProps {
   snapshot: LocalDataSnapshot;

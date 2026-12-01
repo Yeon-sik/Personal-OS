@@ -1,11 +1,26 @@
-import { isTauriRuntime } from "../../lib/platform/capabilities";
-import type { DeadlineTransport } from "./deadlineScheduler";
+import { getPlatformCapabilities } from "./capabilities";
+import type { DeadlineTransport } from "./notificationTransport";
 
 /** Desktop scheduled notifications are immediate in Tauri, so never call them. */
 export function createTauriDeadlineTransport(): DeadlineTransport {
-  const supported = isTauriRuntime() && typeof navigator !== "undefined" && /android/i.test(navigator.userAgent);
+  const { isAndroid, isIOS } = getPlatformCapabilities();
+  const supported = isAndroid || isIOS;
   const plugin = () => import("@tauri-apps/plugin-notification");
   const core = () => import("@tauri-apps/api/core");
+  if (isIOS) {
+    const invoke = async <T>(command: string, args?: Record<string, unknown>) =>
+      (await core()).invoke<T>(`plugin:personal-mobile|${command}`, args);
+    return {
+      supported: true, maxPending: 64,
+      permission: () => invoke("permission"),
+      requestPermission: () => invoke("request_permission"),
+      exactPermission: async () => true,
+      openExactSettings: async () => {},
+      pending: () => invoke("pending"),
+      cancel: ids => invoke("cancel", { ids }),
+      schedule: row => invoke("schedule", { id: row.id, title: row.title, body: row.body, epoch: Date.parse(row.at) / 1000 }),
+    };
+  }
   return {
     supported,
     async permission() { return supported && (await plugin()).isPermissionGranted(); },
@@ -15,7 +30,7 @@ export function createTauriDeadlineTransport(): DeadlineTransport {
     async pending() { return supported ? (await plugin()).pending() : []; },
     async cancel(ids) { if (supported && ids.length) await (await plugin()).cancel(ids); },
     async schedule(notification) {
-      if (!supported) throw new Error("예약 알림은 Android에서만 지원합니다.");
+      if (!supported) throw new Error("예약 알림은 Android 또는 iOS 앱에서 사용할 수 있습니다.");
       const { Schedule } = await plugin();
       const options = {
         id: notification.id, title: notification.title, body: notification.body,

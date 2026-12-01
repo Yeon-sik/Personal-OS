@@ -33,7 +33,7 @@ const harness = vi.hoisted(() => ({
 }));
 
 vi.mock("./useLocalSyncMemo", () => ({ useLocalSyncMemo: () => harness.runtime }));
-vi.mock("../lib/platform/capabilities", () => ({ isTauriRuntime: () => false, getPlatformCapabilities: () => ({
+vi.mock("@personal-os/platform/capabilities", () => ({ isTauriRuntime: () => false, getPlatformCapabilities: () => ({
   isAndroidLike: !harness.isDesktop, isBrowser: true, isTauriDesktop: harness.isDesktop,
   supportsGlobalShortcut: harness.isDesktop, supportsQuickCaptureWindow: harness.isDesktop, supportsTray: harness.isDesktop,
 }) }));

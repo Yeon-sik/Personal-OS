@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { getPlatformCapabilities } from "../../../lib/platform/capabilities";
+import { getPlatformCapabilities } from "@personal-os/platform/capabilities";
 import type {
   DevActionStatus,
   DevActionType,

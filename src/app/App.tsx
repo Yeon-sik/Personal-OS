@@ -1,4 +1,4 @@
-import { getPlatformCapabilities } from "../lib/platform/capabilities";
+import { getPlatformCapabilities } from "@personal-os/platform/capabilities";
 import { ProjectWorkspace } from "../features/dev-control/workspace/ProjectWorkspace";
 import type { ProjectWorkspaceSelection } from "../features/dev-control/workspace/projectWorkspaceBridge";
 import { useMemo, useState } from "react";
@@ -9,7 +9,7 @@ import { BottomNavigation } from "../components/BottomNavigation";
 import { StatusBanner } from "../components/StatusBanner";
 import { SettingsPanel } from "../components/SettingsPanel";
 import { FitnessPanel } from "../features/fitness/FitnessPanel";
-import { formatLocalDate } from "../features/fitness/fitnessDate";
+import { formatLocalDate } from "@personal-os/domain/dates";
 import { MemoPanel } from "../features/notes/MemoPanel";
 import { QuickCapturePanel } from "../features/quick-capture/QuickCapturePanel";
 import { useQuickCapture } from "../features/quick-capture/useQuickCapture";
@@ -90,8 +90,8 @@ export function App() {
     void openWorkspace(selection).catch(error => setWorkspaceError(error?.message ?? "프로젝트 작업 공간을 열지 못했습니다."));
   };
   const quickCapture = useQuickCapture({
-    onAddMemo: memo.addNoteForDate,
-    onAddTask: memo.addTask,
+    onAddMemo: memo.captureMemo,
+    onAddTask: memo.captureTask,
   });
   const snapshot: LocalDataSnapshot = useMemo(
     () => ({

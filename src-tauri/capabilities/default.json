@@ -38,6 +38,7 @@
     "allow-github-disconnect",
     "allow-github-list-repositories",
     "allow-github-list-branches",
-    "allow-github-read-repository"
+    "allow-github-read-repository",
+    "allow-github-read-commit-history"
   ]
 }

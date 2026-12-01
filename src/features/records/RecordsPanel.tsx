@@ -9,7 +9,7 @@ import type {
 } from "@personal-os/data/sync";
 import { QuickActionOverlay } from "../command-center/quickActions/QuickActionOverlay";
 import { useQuickActionState } from "../command-center/quickActions/useQuickActionState";
-import { formatLocalDate } from "../fitness/fitnessDate";
+import { formatLocalDate } from "@personal-os/domain/dates";
 import { useFinanceCalendar } from "../finance/useFinanceCalendar";
 import { FinanceDailyCard } from "./components/FinanceDailyCard";
 import { RecordsOverview } from "./components/RecordsOverview";
@@ -17,14 +17,14 @@ import { SelectedDateRecords } from "./components/SelectedDateRecords";
 import { RecordCalendar } from "./RecordCalendar";
 import { ScheduleTimeline } from "./ScheduleTimeline";
 import type { TaskDetailsChanges } from "../../types";
-import { getCalendarMarkers, getRecordsForDate } from "./recordAggregation";
+import { getCalendarMarkers, getRecordsForDate } from "@personal-os/data/records";
 import type { Task } from "../../types";
 import type { ActionActions } from "../actions/useActionActions";
 import { ActionImportDialog } from "../actions/ActionImportDialog";
 import { ActionDetailDialog } from "../actions/ActionDetailDialog";
 import { ActionSummary } from "../actions/ActionSummary";
 import { actionButtonClass } from "../actions/ActionDialog";
-import { isUndatedAction, firstActionDate } from "../actions/actionCalendar";
+import { isUndatedAction, firstActionDate } from "@personal-os/domain/action-calendar";
 
 interface RecordsPanelProps {
   actionActions?: ActionActions;

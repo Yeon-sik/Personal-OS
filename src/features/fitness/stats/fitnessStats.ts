@@ -3,8 +3,8 @@ import type {
   WeightRecord,
 } from "../../../types";
 import { countBackfilledRecords } from "@personal-os/domain/backfill";
-import { isWithinDateRange } from "../fitnessDate";
-import { formatSharedWorkoutLabels, type SharedWorkoutSummary } from "../../fitness-summary/sharedWorkoutSummaries";
+import { isWithinDateRange } from "@personal-os/domain/dates";
+import { formatSharedWorkoutLabels, type SharedWorkoutSummary } from "@personal-os/data/shared-workouts";
 
 export interface FitnessStats {
   workoutTotal: number;

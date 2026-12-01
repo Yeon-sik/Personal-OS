@@ -2,7 +2,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChecklistPanel } from "./ChecklistPanel";
 import { TaskDetailsEditor } from "./components/TaskDetailsEditor";
-import { formatLocalDate } from "../fitness/fitnessDate";
+import { formatLocalDate } from "@personal-os/domain/dates";
 import { task } from "../home/testFixtures";
 
 afterEach(() => vi.unstubAllGlobals());

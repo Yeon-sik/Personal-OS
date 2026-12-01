@@ -1,9 +1,9 @@
 import type {
   FitnessSummaryProjectionV2,
   LegacyWorkoutRecordV1,
-  LocalDataSnapshot,
-} from "../../types";
-import { formatDurationSeconds } from "../fitness/fitnessService";
+} from "@personal-os/domain/entities";
+import type { LocalDataSnapshot } from "./storage";
+import { formatDurationInput as formatDurationSeconds } from "@personal-os/domain/fitness-input";
 
 export type SharedWorkoutSummary =
   | FitnessSummaryProjectionV2

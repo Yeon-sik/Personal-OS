@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { X } from "lucide-react";
 import { createBackfillInput } from "@personal-os/domain/backfill";
 import type { BackfillInput } from "../../../types";
-import { formatKoreanDate } from "../../fitness/fitnessDate";
+import { formatKoreanDate } from "@personal-os/domain/dates";
 import {
   QuickActionModeTabs,
   type QuickActionSection,

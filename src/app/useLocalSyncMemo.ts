@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
+import { createNote } from "@personal-os/domain/notes";
+import { createTask, getNextOrderIndex } from "@personal-os/domain/tasks";
 import { getVisibleNotes } from "../features/notes/noteService";
 import { useNoteActions } from "../features/notes/useNoteActions";
-import { getVisibleTasks } from "../features/tasks/taskService";
-import { actionId } from "../features/actions/actionIdentity";
-import { calendarDate } from "../features/actions/actionTime";
+import { getVisibleTasks } from "@personal-os/domain/tasks";
+import { actionId } from "@personal-os/domain/action-identity";
+import { calendarDate } from "@personal-os/domain/action-time";
 import { PROJECT_TASK_NAMESPACE, planProjectTask, syncLinkedProjectAction } from "../features/tasks/projectTaskLink";
 import { useTaskActions } from "../features/tasks/useTaskActions";
 import { useActionActions } from "../features/actions/useActionActions";
@@ -145,6 +147,19 @@ export function useLocalSyncMemo(
   });
   return {
     activeDevices: runtime.activeDevices,
+    async captureMemo(date: string, title: string, content: string) {
+      if (!runtime.device) throw new Error("앱이 준비된 뒤 다시 시도해 주세요.");
+      const note = createNote(runtime.device.id, { title: title.trim() || "빠른 메모", content }, date);
+      await runtime.commitDurably(current => ({ ...current, notes: [note, ...current.notes] }));
+      runtime.setSelectedNoteId(note.id);
+    },
+    async captureTask(date: string, text: string) {
+      if (!runtime.device) throw new Error("앱이 준비된 뒤 다시 시도해 주세요.");
+      const task = createTask(text, 0, runtime.device.id, null, null, date);
+      await runtime.commitDurably(current => ({
+        ...current, tasks: [...current.tasks, { ...task, orderIndex: getNextOrderIndex(current.tasks) }],
+      }));
+    },
     authEmail: runtime.authEmail,
     ...noteActions,
     ...taskActions,

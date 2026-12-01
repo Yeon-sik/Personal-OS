@@ -1,7 +1,7 @@
 import {
   getPlatformCapabilities,
   isTauriRuntime,
-} from "../platform/capabilities";
+} from "@personal-os/platform/capabilities";
 
 export const DEFAULT_QUICK_CAPTURE_SHORTCUT = "Alt+Space";
 

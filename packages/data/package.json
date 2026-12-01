@@ -10,7 +10,9 @@
     "./storage": "./src/storage/index.ts",
     "./sync": "./src/sync/index.ts",
     "./fitness-nutrition": "./src/fitnessNutrition.ts",
-    "./testing": "./testing/index.ts"
+    "./testing": "./testing/index.ts",
+    "./shared-workouts": "./src/shared-workouts.ts",
+    "./records": "./src/records.ts"
   },
   "dependencies": {
     "@personal-os/domain": "1.0.0",

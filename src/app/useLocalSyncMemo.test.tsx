@@ -20,14 +20,14 @@ import type {
   LocalDataSnapshot,
   Note,
 } from "../types";
-import { getOrCreateDevice } from "../lib/device/device";
-import { getAutostartEnabled } from "../lib/desktop/autostart";
+import { getOrCreateDevice } from "@personal-os/platform/device";
+import { getAutostartEnabled } from "@personal-os/platform/desktop/autostart";
 import { makeMealRecord, makeWeightRecord, makeWorkoutRecord } from "@personal-os/data/testing";
 import { useLocalSyncMemo } from "./useLocalSyncMemo";
 
-vi.mock("../lib/device/device", async () => {
-  const actual = await vi.importActual<typeof import("../lib/device/device")>(
-    "../lib/device/device",
+vi.mock("@personal-os/platform/device", async () => {
+  const actual = await vi.importActual<typeof import("@personal-os/platform/device")>(
+    "@personal-os/platform/device",
   );
 
   return {
@@ -36,7 +36,7 @@ vi.mock("../lib/device/device", async () => {
   };
 });
 
-vi.mock("../lib/desktop/autostart", () => ({
+vi.mock("@personal-os/platform/desktop/autostart", () => ({
   getAutostartEnabled: vi.fn(),
   setAutostartEnabled: vi.fn(async (enabled: boolean) => ({
     enabled,
@@ -869,6 +869,37 @@ describe("useLocalSyncMemo", () => {
     await settleInitialSave();
     expect(syncClient.pushSnapshots.at(-1)?.notes[0].content).toBe("edited during push");
     expect(storage.saved.at(-1)?.syncState?.pending).toEqual([]);
+  });
+
+  it("persists quick notes, tasks and pending revisions before the debounce or an immediate restart", async () => {
+    const storage = new RestartStorage(checkpoint());
+    await renderHook(storage, new FakeSyncClient());
+    await settleInitialSave();
+    await act(async () => {
+      await currentHook.captureMemo("2026-08-01", "quick memo", "new content");
+      await currentHook.captureTask("2026-08-01", "quick task");
+    });
+    const saved = storage.saved.at(-1)!;
+    const note = saved.notes.find(row => row.title === "quick memo")!;
+    const task = saved.tasks.find(row => row.text === "quick task")!;
+    expect(saved.syncState?.pending.map(row => row.id)).toEqual(expect.arrayContaining([note.id, task.id]));
+    await act(async () => { renderer?.unmount(); renderer = null; });
+    await renderHook(storage, new FakeSyncClient());
+    expect(currentHook.notes.filter(row => row.id === note.id)).toHaveLength(1);
+    expect(currentHook.tasks.filter(row => row.id === task.id)).toHaveLength(1);
+  });
+
+  it("keeps a failed quick capture retryable without publishing a duplicate", async () => {
+    const storage = new RestartStorage(checkpoint());
+    await renderHook(storage, new FakeSyncClient());
+    await settleInitialSave();
+    vi.spyOn(storage, "save").mockRejectedValueOnce(new Error("disk full"));
+    await act(async () => {
+      await expect(currentHook.captureTask("2026-08-01", "try again")).rejects.toThrow("disk full");
+    });
+    expect(currentHook.tasks.some(row => row.text === "try again")).toBe(false);
+    await act(async () => { await currentHook.captureTask("2026-08-01", "try again"); });
+    expect(storage.saved.at(-1)?.tasks.filter(row => row.text === "try again")).toHaveLength(1);
   });
 
   it("durably saves partial acknowledgments on error and retries the remaining revision after restart", async () => {

@@ -7,7 +7,7 @@ import {
   saveSupabaseConfig,
   selectManagedSupabaseConfig,
   type RuntimeConfig,
-} from "./runtimeConfig";
+} from "@personal-os/platform/config";
 
 class BrowserStorage implements Storage {
   private readonly values = new Map<string, string>();

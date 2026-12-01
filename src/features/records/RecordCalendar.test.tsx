@@ -1,7 +1,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RecordCalendar } from "./RecordCalendar";
-import type { CalendarTaskMarker } from "./recordAggregation";
+import type { CalendarTaskMarker } from "@personal-os/data/records";
 
 const renderers: ReactTestRenderer[] = [];
 afterEach(() => { for (const renderer of renderers.splice(0)) act(() => renderer.unmount()); });

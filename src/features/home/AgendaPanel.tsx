@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { Task } from "../../types";
-import { ROLE_LABELS } from "../actions/actionCalendar";
+import { ROLE_LABELS } from "@personal-os/domain/action-calendar";
 import { getAgenda } from "./agenda";
 
 interface AgendaPanelProps {

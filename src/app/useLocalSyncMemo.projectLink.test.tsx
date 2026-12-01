@@ -2,18 +2,18 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StorageAdapter } from "@personal-os/data/storage";
 import { LocalOnlySyncClient } from "@personal-os/data/sync";
-import { getOrCreateDevice } from "../lib/device/device";
+import { getOrCreateDevice } from "@personal-os/platform/device";
 import { emptySnapshot, entity } from "../features/home/testFixtures";
-import { actionId } from "../features/actions/actionIdentity";
+import { actionId } from "@personal-os/domain/action-identity";
 import { PROJECT_TASK_NAMESPACE } from "../features/tasks/projectTaskLink";
 import type { LocalDataSnapshot } from "../types";
 import { useLocalSyncMemo } from "./useLocalSyncMemo";
 
-vi.mock("../lib/device/device", async () => ({
-  ...await vi.importActual<typeof import("../lib/device/device")>("../lib/device/device"),
+vi.mock("@personal-os/platform/device", async () => ({
+  ...await vi.importActual<typeof import("@personal-os/platform/device")>("@personal-os/platform/device"),
   getOrCreateDevice: vi.fn(),
 }));
-vi.mock("../lib/desktop/autostart", () => ({
+vi.mock("@personal-os/platform/desktop/autostart", () => ({
   getAutostartEnabled: vi.fn(async () => ({ enabled: false, error: null, supported: false })),
   setAutostartEnabled: vi.fn(),
 }));

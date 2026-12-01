@@ -7,7 +7,7 @@ import type {
   WeightRecord,
 } from "../../types";
 import { getFitnessSummary } from "./fitnessSummary";
-import { formatSharedWorkoutLabels } from "./sharedWorkoutSummaries";
+import { formatSharedWorkoutLabels } from "@personal-os/data/shared-workouts";
 import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 
 const auditFields = {

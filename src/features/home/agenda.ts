@@ -1,7 +1,7 @@
 import type { Task } from "../../types";
-import { actionRolesOnDate, actionStateLabel, type ActionRole } from "../actions/actionCalendar";
+import { actionRolesOnDate, actionStateLabel, type ActionRole } from "@personal-os/domain/action-calendar";
 import { normalizeActionFields } from "@personal-os/domain/actions";
-import { addDays, calendarDate, exactInstant } from "../actions/actionTime";
+import { addDays, calendarDate, exactInstant } from "@personal-os/domain/action-time";
 
 export interface AgendaEntry {
   task: Task;

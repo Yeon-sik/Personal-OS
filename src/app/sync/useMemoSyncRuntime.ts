@@ -1,3 +1,4 @@
+import { onAppResume } from "@personal-os/platform/lifecycle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { SaveState } from "../../components/HeaderBar";
@@ -10,12 +11,12 @@ import {
   saveSupabaseConfig as persistSupabaseConfig,
   type RuntimeConfig,
   type SupabaseConfigInput,
-} from "../../lib/config/runtimeConfig";
+} from "@personal-os/platform/config";
 import {
   getAutostartEnabled,
   setAutostartEnabled as setDesktopAutostartEnabled,
-} from "../../lib/desktop/autostart";
-import { getOrCreateDevice, upsertDevice } from "../../lib/device/device";
+} from "@personal-os/platform/desktop/autostart";
+import { getOrCreateDevice, upsertDevice } from "@personal-os/platform/device";
 import { localStorageAdapter, type StorageAdapter } from "@personal-os/data/storage";
 import {
   createSyncQueue,
@@ -97,6 +98,7 @@ export function useMemoSyncRuntime(
   const [activeDevices, setActiveDevices] = useState<Device[]>([]);
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [resumeEpoch, setResumeEpoch] = useState(0);
   const [isHydrating, setIsHydrating] = useState(false);
   const [localLoadFailed, setLocalLoadFailed] = useState(false);
   const remoteSyncBlockedRef = useRef(false);
@@ -418,6 +420,7 @@ export function useMemoSyncRuntime(
       void heartbeatSubscription.unsubscribe();
     };
   }, [
+    resumeEpoch,
     device,
     isHydrating,
     isReady,
@@ -565,6 +568,7 @@ export function useMemoSyncRuntime(
       window.clearInterval(timerId);
     };
   }, [
+    resumeEpoch,
     device,
     isHydrating,
     isReady,
@@ -680,11 +684,21 @@ export function useMemoSyncRuntime(
       return;
     }
 
+    let syncing = false;
     const handleOnline = () => {
-      void manualSync();
+      if (syncing) return;
+      syncing = true;
+      void manualSync().finally(() => { syncing = false; });
     };
+    const stopResume = onAppResume(() => {
+      setResumeEpoch(value => value + 1);
+      handleOnline();
+    });
     window.addEventListener("online", handleOnline);
-    return () => window.removeEventListener("online", handleOnline);
+    return () => {
+      stopResume();
+      window.removeEventListener("online", handleOnline);
+    };
   }, [device, isHydrating, isReady, localLoadFailed, manualSync]);
 
   const saveSupabaseConfig = useCallback(

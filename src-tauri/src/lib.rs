@@ -397,9 +397,16 @@ fn set_launcher_icon_mode(app: tauri::AppHandle, mode: String) -> Result<(), Str
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
+        .plugin(
+            tauri::plugin::Builder::<_, ()>::new("host-platform")
+                .js_init_script(format!(
+                    "Object.defineProperty(window, '__PERSONAL_OS_TARGET__', {{value: '{}'}});",
+                    std::env::consts::OS
+                ))
+                .build(),
+        )
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_notification::init())
         .plugin(deadline_alarm::init())
         .manage(Mutex::new(QuickCaptureShortcutStatus::unsupported()))
         .manage(github::GitHubState::default())
@@ -460,6 +467,10 @@ pub fn run() {
             Ok(())
         });
 
+    #[cfg(target_os = "ios")]
+    let builder = builder.plugin(tauri_plugin_personal_mobile::init());
+    #[cfg(not(target_os = "ios"))]
+    let builder = builder.plugin(tauri_plugin_notification::init());
     #[cfg(desktop)]
     let builder = builder.on_window_event(|window, event| {
         if window.label() == "main" {

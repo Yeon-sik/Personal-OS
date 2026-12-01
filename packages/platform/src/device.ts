@@ -1,4 +1,4 @@
-import type { Device } from "../../types";
+import type { Device } from "@personal-os/domain/entities";
 import { createId } from "@personal-os/domain/id";
 
 const DEVICE_KEY = "localsyncmemo:device:v1";

@@ -30,5 +30,6 @@ tauri-plugin-autostart = "2"
 keyring = "4.1"
 
 [target.'cfg(target_os = "ios")'.dependencies]
+tauri-plugin-personal-mobile = { path = "plugins/tauri-plugin-personal-mobile" }
 keyring-core = "1.0"
 apple-native-keyring-store = { version = "1.0", features = ["protected"] }

@@ -10,7 +10,7 @@ import {
   StickyNote,
   X,
 } from "lucide-react";
-import type { DesktopQuickCaptureShortcutStatus } from "../../lib/desktop/quickCapture";
+import type { DesktopQuickCaptureShortcutStatus } from "@personal-os/platform/desktop/quickCapture";
 import type { QuickCaptureMode } from "./quickCaptureParser";
 
 interface QuickCapturePanelProps {
@@ -19,7 +19,7 @@ interface QuickCapturePanelProps {
   shortcutStatus: DesktopQuickCaptureShortcutStatus;
   onClose: () => void;
   onModeChange: (mode: QuickCaptureMode) => void;
-  onSave: (draft: string, mode: QuickCaptureMode) => boolean;
+  onSave: (draft: string, mode: QuickCaptureMode) => Promise<boolean>;
 }
 
 function getShortcutLabel(status: DesktopQuickCaptureShortcutStatus): string {
@@ -47,6 +47,8 @@ export function QuickCapturePanel({
   onSave,
 }: QuickCapturePanelProps) {
   const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -66,9 +68,12 @@ export function QuickCapturePanel({
     return null;
   }
 
-  function submitDraft() {
+  async function submitDraft() {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     try {
-      const saved = onSave(draft, mode);
+      const saved = await onSave(draft, mode);
 
       if (!saved) {
         setSaveError("입력 내용을 확인하세요.");
@@ -78,14 +83,17 @@ export function QuickCapturePanel({
       setDraft("");
       setSaveError(null);
     } catch {
-      setSaveError("로컬 저장 실패");
+      setSaveError("로컬 저장에 실패했습니다. 다시 저장해 주세요.");
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   }
 
   function handlePanelKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
       event.preventDefault();
-      onClose();
+      if (!savingRef.current) onClose();
       return;
     }
 
@@ -125,7 +133,7 @@ export function QuickCapturePanel({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm max-sm:items-end max-sm:p-0"
       role="presentation"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+        if (event.target === event.currentTarget && !savingRef.current) {
           onClose();
         }
       }}
@@ -151,6 +159,7 @@ export function QuickCapturePanel({
           <button
             type="button"
             onClick={onClose}
+            disabled={saving}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-neutral-400 transition hover:bg-white/10 hover:text-white"
             aria-label="닫기"
             title="닫기"
@@ -163,6 +172,7 @@ export function QuickCapturePanel({
           <button
             type="button"
             onClick={() => onModeChange("task")}
+            disabled={saving}
             className={
               mode === "task"
                 ? "inline-flex h-9 items-center justify-center gap-2 rounded-md bg-white text-xs font-semibold text-black"
@@ -176,6 +186,7 @@ export function QuickCapturePanel({
           <button
             type="button"
             onClick={() => onModeChange("memo")}
+            disabled={saving}
             className={
               mode === "memo"
                 ? "inline-flex h-9 items-center justify-center gap-2 rounded-md bg-white text-xs font-semibold text-black"
@@ -190,6 +201,8 @@ export function QuickCapturePanel({
 
         <textarea
           ref={inputRef}
+          aria-label={mode === "memo" ? "메모 입력" : "할 일 입력"}
+          readOnly={saving}
           value={draft}
           onChange={(event) => {
             setDraft(event.target.value);
@@ -207,10 +220,11 @@ export function QuickCapturePanel({
           <button
             type="button"
             onClick={submitDraft}
+            disabled={saving}
             className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-teal-400 px-3 text-sm font-semibold text-black transition hover:bg-teal-300"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
-            <span>저장</span>
+            <span>{saving ? "저장 중" : "저장"}</span>
           </button>
         </div>
       </div>

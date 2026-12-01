@@ -9,21 +9,21 @@ import {
 import type { MealRecord, WeightRecord } from "../../../types";
 import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 import { formatNutritionMetric } from "../../fitness-summary/FitnessNutritionCard";
-import { formatSharedWorkoutLabels, type SharedWorkoutSummary } from "../../fitness-summary/sharedWorkoutSummaries";
+import { formatSharedWorkoutLabels, type SharedWorkoutSummary } from "@personal-os/data/shared-workouts";
 import {
   BACKFILL_LABEL,
   hasBackfillMetadata,
   isFutureLocalDate,
   isPastLocalDate,
 } from "@personal-os/domain/backfill";
-import { formatKoreanDate } from "../../fitness/fitnessDate";
+import { formatKoreanDate } from "@personal-os/domain/dates";
 import { formatMetric } from "../../fitness/stats/fitnessStats";
 import { getPlainTextFromNoteContent } from "../../notes/noteService";
-import type { DateRecords } from "../recordAggregation";
+import type { DateRecords } from "@personal-os/data/records";
 import { formatRecordTime, formatTaskDueLabel } from "../recordDisplayFormatters";
 import { DailyItem, DailySection, DeleteItemButton } from "./DailyRecordSection";
 import { MarkerLegend } from "./RecordMarkerLegend";
-import { actionRolesOnDate, ROLE_LABELS } from "../../actions/actionCalendar";
+import { actionRolesOnDate, ROLE_LABELS } from "@personal-os/domain/action-calendar";
 import { ActionSummary } from "../../actions/ActionSummary";
 
 interface SelectedDateRecordsProps {

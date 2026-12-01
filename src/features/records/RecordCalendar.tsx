@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { formatLocalDate, parseDateInput } from "../fitness/fitnessDate";
+import { formatLocalDate, parseDateInput } from "@personal-os/domain/dates";
 import {
   formatCompactKrw,
   type FinanceSummaryByDate,
@@ -8,7 +8,7 @@ import {
 import type {
   CalendarMarkers,
   CalendarTaskMarker,
-} from "./recordAggregation";
+} from "@personal-os/data/records";
 
 interface RecordCalendarProps {
   markerByDate: CalendarMarkers;

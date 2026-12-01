@@ -4,8 +4,8 @@ import type {
   MealRecord,
   WeightRecord,
 } from "../../types";
-import { formatLocalDate, isWithinDateRange, parseDateInput } from "../fitness/fitnessDate";
-import { formatSharedWorkoutLabels, getVisibleSharedWorkouts, isFitnessSummaryProjectionV2, type SharedWorkoutSummary } from "./sharedWorkoutSummaries";
+import { formatLocalDate, isWithinDateRange, parseDateInput } from "@personal-os/domain/dates";
+import { formatSharedWorkoutLabels, getVisibleSharedWorkouts, isFitnessSummaryProjectionV2, type SharedWorkoutSummary } from "@personal-os/data/shared-workouts";
 
 export interface FitnessSummary {
   todayHasWorkout: boolean;

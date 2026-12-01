@@ -12,7 +12,7 @@ import {
   BACKFILL_LABEL,
   hasBackfillMetadata,
 } from "@personal-os/domain/backfill";
-import { formatKoreanDate } from "../../fitness/fitnessDate";
+import { formatKoreanDate } from "@personal-os/domain/dates";
 import { formatNutritionMetric } from "../../fitness-summary/FitnessNutritionCard";
 import { formatMetric } from "../../fitness/stats/fitnessStats";
 import {
@@ -23,7 +23,7 @@ import {
   getRecordsForDate,
   getWeightRecordsForDisplay,
   getWeightSeries,
-} from "../recordAggregation";
+} from "@personal-os/data/records";
 import { useChartInteraction } from "../hooks/useChartInteraction";
 import {
   BarSeries,

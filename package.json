@@ -37,7 +37,8 @@
     "@tauri-apps/plugin-notification": "2.3.3",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "@personal-os/platform": "1.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",

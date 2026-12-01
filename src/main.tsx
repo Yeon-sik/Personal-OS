@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM, { type Root } from "react-dom/client";
-import { isTauriRuntime } from "./lib/platform/capabilities";
+import { isTauriRuntime } from "@personal-os/platform/capabilities";
 import "./index.css";
 
 function toError(caughtError: unknown): Error {

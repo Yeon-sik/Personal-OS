@@ -59,6 +59,12 @@ fn normalize_vault_path(path: &str) -> Result<PathBuf, String> {
         .map_err(|error| format!("Knowledge Vault 경로를 검증하지 못했습니다: {error}"))
 }
 
+#[cfg(target_os = "ios")]
+fn load_config(app: &AppHandle) -> Result<KnowledgeVaultConfig, String> {
+    tauri_plugin_personal_mobile::vault_command(app, "resolveVault", ())
+}
+
+#[cfg(not(target_os = "ios"))]
 fn load_config(app: &AppHandle) -> Result<KnowledgeVaultConfig, String> {
     let path = config_path(app)?;
     if !path.is_file() {
@@ -278,33 +284,45 @@ fn replace_managed_frontmatter(contents: &str, frontmatter: &str) -> String {
 }
 
 #[tauri::command]
-pub fn knowledge_vault_get_config(app: AppHandle) -> Result<KnowledgeVaultConfig, String> {
+pub async fn knowledge_vault_get_config(app: AppHandle) -> Result<KnowledgeVaultConfig, String> {
     load_config(&app)
 }
 
 #[tauri::command]
-pub fn knowledge_vault_set_path(
+pub async fn knowledge_vault_set_path(
     app: AppHandle,
     path: String,
 ) -> Result<KnowledgeVaultConfig, String> {
-    let normalized = normalize_vault_path(&path)?;
-    let config = KnowledgeVaultConfig {
-        vault_path: Some(normalized.to_string_lossy().to_string()),
-    };
-    let path = config_path(&app)?;
-    let parent = path
-        .parent()
-        .ok_or_else(|| "Knowledge Vault config parent is unavailable.".to_string())?;
-    fs::create_dir_all(parent)
-        .map_err(|error| format!("Knowledge Vault config directory creation failed: {error}"))?;
-    let contents = serde_json::to_string_pretty(&config)
-        .map_err(|error| format!("Knowledge Vault config serialization failed: {error}"))?;
-    atomic_write(&path, &contents)?;
-    Ok(config)
+    #[cfg(target_os = "ios")]
+    {
+        let selected = load_config(&app)?;
+        if selected.vault_path.as_deref() != Some(&path) {
+            return Err("파일 앱에서 Vault 폴더를 선택해 주세요.".into());
+        }
+        Ok(selected)
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let normalized = normalize_vault_path(&path)?;
+        let config = KnowledgeVaultConfig {
+            vault_path: Some(normalized.to_string_lossy().to_string()),
+        };
+        let path = config_path(&app)?;
+        let parent = path
+            .parent()
+            .ok_or_else(|| "Knowledge Vault config parent is unavailable.".to_string())?;
+        fs::create_dir_all(parent).map_err(|error| {
+            format!("Knowledge Vault config directory creation failed: {error}")
+        })?;
+        let contents = serde_json::to_string_pretty(&config)
+            .map_err(|error| format!("Knowledge Vault config serialization failed: {error}"))?;
+        atomic_write(&path, &contents)?;
+        Ok(config)
+    }
 }
 
 #[tauri::command]
-pub fn knowledge_vault_create_document(
+pub async fn knowledge_vault_create_document(
     app: AppHandle,
     relative_path: String,
     contents: String,
@@ -325,7 +343,7 @@ pub fn knowledge_vault_create_document(
 }
 
 #[tauri::command]
-pub fn knowledge_vault_write_generated_file(
+pub async fn knowledge_vault_write_generated_file(
     app: AppHandle,
     relative_path: String,
     contents: String,
@@ -340,7 +358,7 @@ pub fn knowledge_vault_write_generated_file(
 }
 
 #[tauri::command]
-pub fn knowledge_vault_update_document(
+pub async fn knowledge_vault_update_document(
     app: AppHandle,
     request: UpdateKnowledgeDocumentRequest,
 ) -> Result<KnowledgeVaultOperationResult, String> {
@@ -382,7 +400,7 @@ pub fn knowledge_vault_update_document(
 }
 
 #[tauri::command]
-pub fn knowledge_vault_move_file(
+pub async fn knowledge_vault_move_file(
     app: AppHandle,
     current_relative_path: String,
     next_relative_path: String,
@@ -417,24 +435,42 @@ pub fn knowledge_vault_move_file(
 }
 
 #[tauri::command]
-pub fn knowledge_vault_open_file(app: AppHandle, relative_path: String) -> Result<(), String> {
+pub async fn knowledge_vault_open_file(
+    app: AppHandle,
+    relative_path: String,
+) -> Result<(), String> {
     let vault = configured_vault(&app)?;
     let target = target_path(&vault, &relative_path, false)?;
     if !target.is_file() {
         return Err("Knowledge document 파일이 아직 없습니다.".to_string());
     }
     let absolute_path = target.to_string_lossy().to_string();
-    let obsidian_uri = format!(
-        "obsidian://open?path={}",
-        percent_encode_uri_component(&absolute_path)
-    );
-    if app.opener().open_url(obsidian_uri, None::<&str>).is_ok() {
-        return Ok(());
+    #[cfg(target_os = "ios")]
+    {
+        tauri_plugin_personal_mobile::vault_command(
+            &app,
+            "sharePath",
+            serde_json::json!({ "path": absolute_path }),
+        )
     }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let obsidian_uri = format!(
+            "obsidian://open?path={}",
+            percent_encode_uri_component(&absolute_path)
+        );
+        if app.opener().open_url(obsidian_uri, None::<&str>).is_ok() {
+            return Ok(());
+        }
 
-    app.opener()
-        .open_path(absolute_path, None::<&str>)
-        .map_err(|error| format!("Knowledge document를 열지 못했습니다: {error}"))
+        #[cfg(desktop)]
+        return app
+            .opener()
+            .open_path(absolute_path, None::<&str>)
+            .map_err(|error| format!("Knowledge document를 열지 못했습니다: {error}"));
+        #[cfg(mobile)]
+        Err("문서를 열 수 있는 앱을 찾지 못했습니다.".into())
+    }
 }
 
 #[cfg(test)]

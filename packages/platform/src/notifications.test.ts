@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createTauriDeadlineTransport } from "./tauriDeadlineTransport";
+import { createTauriDeadlineTransport } from "@personal-os/platform/notifications";
 import type { OwnedDeadlineNotification } from "@personal-os/domain/deadlines";
 
 const native = vi.hoisted(() => ({ tauri: true, invoke: vi.fn() }));
-vi.mock("../../lib/platform/capabilities", () => ({ isTauriRuntime: () => native.tauri }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: native.invoke, addPluginListener: vi.fn() }));
 
 const notification: OwnedDeadlineNotification = {
@@ -13,6 +12,7 @@ const notification: OwnedDeadlineNotification = {
 
 beforeEach(() => {
   native.tauri = true;
+  vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
   native.invoke.mockReset().mockResolvedValue(undefined);
   vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 15)" });
 });
@@ -37,12 +37,22 @@ describe("Android native notification transport", () => {
   });
   it.each(["Mozilla/5.0 (Windows NT 10.0)", "Mozilla/5.0 (Linux; Android 15)"])("never schedules from an unsupported runtime: %s", async userAgent => {
     vi.stubGlobal("navigator", { userAgent });
-    native.tauri = !userAgent.includes("Android"); // Desktop Tauri or ordinary mobile browser.
+    if (userAgent.includes("Android")) vi.stubGlobal("window", {});
     const transport = createTauriDeadlineTransport();
     expect(transport.supported).toBe(false);
     await expect(transport.schedule(notification)).rejects.toThrow("Android");
     expect(await transport.pending()).toEqual([]);
     await transport.cancel([42]);
     expect(native.invoke).not.toHaveBeenCalled();
+  });
+  it("waits for Apple scheduling and skips the Android exact alarm permission", async () => {
+    vi.stubGlobal("window", { __TAURI_INTERNALS__: {}, __PERSONAL_OS_TARGET__: "ios" });
+    const transport = createTauriDeadlineTransport();
+    expect(await transport.exactPermission()).toBe(true);
+    await transport.schedule(notification);
+    expect(native.invoke).toHaveBeenCalledWith("plugin:personal-mobile|schedule", {
+      id: 42, title: notification.title, body: notification.body, epoch: Date.parse(notification.at) / 1000,
+    });
+    expect(native.invoke).toHaveBeenCalledTimes(1);
   });
 });

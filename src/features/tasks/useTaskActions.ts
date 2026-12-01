@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 import type { SnapshotUpdater } from "../../app/sync/useSnapshotStore";
 import type { BackfillInput, Device, LocalDataSnapshot, Task, TaskDetailsChanges } from "../../types";
-import { createTask, getNextOrderIndex, softDeleteTask, updateTask } from "./taskService";
+import { createTask, getNextOrderIndex, softDeleteTask, updateTask } from "@personal-os/domain/tasks";
 import { reorderTasksForDrop, type TaskDropPlacement } from "./taskReorder";
 import { editTaskDetails } from "@personal-os/domain/task-planning";
-import { applyPreparedTaskTransition, prepareTaskTransition, type TaskTransition } from "./taskRecurrence";
+import { applyPreparedTaskTransition, prepareTaskTransition, type TaskTransition } from "@personal-os/domain/recurrence";
 
 interface UseTaskActionsOptions {
   snapshot: LocalDataSnapshot;

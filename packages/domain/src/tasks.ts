@@ -1,4 +1,4 @@
-import type { BackfillInput, Task } from "../../types";
+import type { BackfillInput, Task } from "@personal-os/domain/entities";
 import { createEntityAuditFields } from "@personal-os/domain/backfill";
 import { createId } from "@personal-os/domain/id";
 import { normalizeTaskPlanningFields, taskCompletionFields, validateTaskPlanning } from "@personal-os/domain/task-planning";

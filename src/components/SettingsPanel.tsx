@@ -3,8 +3,8 @@ import type { ThemeMode } from "../app/useThemeMode";
 import type {
   RuntimeConfig,
   SupabaseConfigInput,
-} from "../lib/config/runtimeConfig";
-import type { DesktopQuickCaptureShortcutStatus } from "../lib/desktop/quickCapture";
+} from "@personal-os/platform/config";
+import type { DesktopQuickCaptureShortcutStatus } from "@personal-os/platform/desktop/quickCapture";
 import type { SyncStatus } from "@personal-os/data/sync";
 import type { Device } from "../types";
 import { ActiveDevicesSettingsSection } from "./settings/ActiveDevicesSettingsSection";

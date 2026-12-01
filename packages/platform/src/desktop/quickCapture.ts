@@ -1,8 +1,8 @@
 import {
   DEFAULT_QUICK_CAPTURE_SHORTCUT,
   getGlobalShortcutRegistrationState,
-} from "./shortcuts";
-import { getPlatformCapabilities } from "../platform/capabilities";
+} from "@personal-os/platform/desktop/shortcuts";
+import { getPlatformCapabilities } from "@personal-os/platform/capabilities";
 
 export const QUICK_CAPTURE_OPEN_EVENT = "quick-capture:open";
 
@@ -98,6 +98,17 @@ export async function openDesktopQuickCapture(): Promise<DesktopQuickCaptureOpen
 export async function listenForDesktopQuickCaptureOpen(
   handler: () => void,
 ): Promise<UnlistenQuickCapture> {
+  if (getPlatformCapabilities().isIOS) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    let active = true;
+    const consume = async () => {
+      if (await invoke<boolean>("plugin:personal-mobile|take_quick_capture") && active) handler();
+    };
+    const onAction = () => { void consume().catch(console.error); };
+    window.addEventListener("personal-os-quick-capture", onAction);
+    onAction();
+    return () => { active = false; window.removeEventListener("personal-os-quick-capture", onAction); };
+  }
   if (!getPlatformCapabilities().isTauriDesktop) {
     return () => undefined;
   }

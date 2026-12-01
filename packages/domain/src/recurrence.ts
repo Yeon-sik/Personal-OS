@@ -1,6 +1,7 @@
 import { Temporal } from "@js-temporal/polyfill";
-import type { LocalDataSnapshot, Task, TaskRecurrence } from "../../types";
-import { actionId } from "../actions/actionIdentity";
+import type { Task } from "./types/entities";
+import type { TaskRecurrence } from "./types/taskPlanning";
+import { actionId } from "@personal-os/domain/action-identity";
 import { taskCompletionFields, validateTaskPlanning } from "@personal-os/domain/task-planning";
 
 export type TaskTransition = "COMPLETE" | "REOPEN" | "SKIP";
@@ -63,7 +64,7 @@ export async function prepareTaskTransition(task: Task, transition: TaskTransiti
 }
 
 /** Retains both edited and deleted next occurrences; never replaces an existing ID. */
-export function applyPreparedTaskTransition(snapshot: LocalDataSnapshot, prepared: PreparedTaskTransition): LocalDataSnapshot {
+export function applyPreparedTaskTransition<T extends { tasks: Task[] }>(snapshot: T, prepared: PreparedTaskTransition): T {
   const tasks = snapshot.tasks.map(row => row.id === prepared.task.id ? prepared.task : row);
   if (prepared.nextTask && !tasks.some(row => row.id === prepared.nextTask!.id)) {
     const maxOrder = tasks.reduce((value, row) => Math.max(value, row.orderIndex), -1);

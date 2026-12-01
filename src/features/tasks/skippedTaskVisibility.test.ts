@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createEmptySnapshot } from "@personal-os/data/storage";
-import { createTask } from "./taskService";
+import { createTask } from "@personal-os/domain/tasks";
 import { getAgenda } from "../home/agenda";
-import { getCalendarMarkers, getDashboardStats, getProductivitySeries, getRecordsForDate } from "../records/recordAggregation";
-import { actionStateLabel } from "../actions/actionCalendar";
+import { getCalendarMarkers, getDashboardStats, getProductivitySeries, getRecordsForDate } from "@personal-os/data/records";
+import { actionStateLabel } from "@personal-os/domain/action-calendar";
 import { reconcileDeadlineNotifications } from "@personal-os/domain/deadlines";
 import { sameActionContent } from "@personal-os/domain/actions";
 

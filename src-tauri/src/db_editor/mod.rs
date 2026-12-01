@@ -244,7 +244,31 @@ pub async fn open_db_editor_window(
         })?
     }
 
-    #[cfg(not(desktop))]
+    #[cfg(target_os = "ios")]
+    {
+        if let Some(editor) = app.get_webview_window(DB_EDITOR_WINDOW_LABEL) {
+            return editor.set_focus().map_err(|_| {
+                DbEditorError::new(
+                    DbEditorErrorCode::NativeWindow,
+                    "편집기 창을 열지 못했습니다.",
+                )
+            });
+        }
+        tauri::WebviewWindowBuilder::new(
+            &app,
+            DB_EDITOR_WINDOW_LABEL,
+            tauri::WebviewUrl::App("index.html".into()),
+        )
+        .build()
+        .map(|_| ())
+        .map_err(|_| {
+            DbEditorError::new(
+                DbEditorErrorCode::NativeWindow,
+                "편집기 창을 열지 못했습니다.",
+            )
+        })
+    }
+    #[cfg(target_os = "android")]
     {
         let _ = app;
         Err(DbEditorError::new(

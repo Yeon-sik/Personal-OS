@@ -1,6 +1,6 @@
 import type { Task } from "../../types";
-import { actionRolesOnDate, type ActionRole } from "../actions/actionCalendar";
-import { addDays, calendarDate, exactInstant, validDate } from "../actions/actionTime";
+import { actionRolesOnDate, type ActionRole } from "@personal-os/domain/action-calendar";
+import { addDays, calendarDate, exactInstant, validDate } from "@personal-os/domain/action-time";
 
 export interface TimelineEntry {
   task: Task;

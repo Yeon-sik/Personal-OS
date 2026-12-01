@@ -1,5 +1,5 @@
 import type { Task } from "../../types";
-import { calendarDate } from "../actions/actionTime";
+import { calendarDate } from "@personal-os/domain/action-time";
 
 export type TaskListStatus = "all" | "open" | "completed" | "undated" | "skipped";
 export const TASK_CATEGORIES = ["학교", "개인", "개발"] as const;

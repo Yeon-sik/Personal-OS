@@ -3,8 +3,8 @@ import type { FinanceDailySummary, FitnessReadModelName, SyncStatus } from "@per
 import { formatKrw } from "../finance/financeCalendar";
 import { useFinanceCalendar } from "../finance/useFinanceCalendar";
 import { formatNutritionMetric } from "../fitness-summary/FitnessNutritionCard";
-import { getVisibleSharedWorkouts } from "../fitness-summary/sharedWorkoutSummaries";
-import { addDays } from "../actions/actionTime";
+import { getVisibleSharedWorkouts } from "@personal-os/data/shared-workouts";
+import { addDays } from "@personal-os/domain/action-time";
 
 export interface ConnectedAppsPanelProps {
   snapshot: LocalDataSnapshot;

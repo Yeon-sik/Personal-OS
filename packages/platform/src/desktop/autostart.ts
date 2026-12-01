@@ -1,4 +1,4 @@
-import { getPlatformCapabilities } from "../platform/capabilities";
+import { getPlatformCapabilities } from "@personal-os/platform/capabilities";
 
 export interface AutostartResult {
   enabled: boolean;
