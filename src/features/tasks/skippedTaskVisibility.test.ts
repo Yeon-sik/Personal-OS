@@ -4,7 +4,7 @@ import { createTask } from "./taskService";
 import { getAgenda } from "../home/agenda";
 import { getCalendarMarkers, getDashboardStats, getProductivitySeries, getRecordsForDate } from "../records/recordAggregation";
 import { actionStateLabel } from "../actions/actionCalendar";
-import { reconcileDeadlineNotifications } from "../deadline-notifications/deadlinePlanner";
+import { reconcileDeadlineNotifications } from "@personal-os/domain/deadlines";
 import { sameActionContent } from "../actions/actionModel";
 
 describe("skipped occurrence visibility", () => {

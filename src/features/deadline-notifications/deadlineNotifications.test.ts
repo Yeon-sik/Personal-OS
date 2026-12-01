@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ACTION_DEFAULTS } from "../actions/actionModel";
 import { makeTask } from "../../lib/sync/supabase/testFixtures";
-import { reconcileDeadlineNotifications as plan, type DeadlineSettings, type OwnedDeadlineNotification } from "./deadlinePlanner";
+import { reconcileDeadlineNotifications as plan, type DeadlineSettings, type OwnedDeadlineNotification } from "@personal-os/domain/deadlines";
 import { DEADLINE_REGISTRY_KEY, DeadlineStorage } from "./deadlineStorage";
 import { DeadlineScheduler, type DeadlineTransport, type PendingDeadlineNotification } from "./deadlineScheduler";
 

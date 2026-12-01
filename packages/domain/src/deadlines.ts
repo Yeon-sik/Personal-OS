@@ -1,5 +1,20 @@
 import { Temporal } from "@js-temporal/polyfill";
-import type { Task } from "../../types";
+
+/** The fields a scheduled deadline reads from a task, including legacy actions. */
+export interface DeadlineTask {
+  id: string;
+  text: string;
+  isDone: boolean;
+  deletedAt: string | null;
+  dueDate: string | null;
+  dueTime: string | null;
+  kind?: string;
+  registrationState?: string;
+  skippedAt?: string | null;
+  eventStartDate?: string | null;
+  eventStartTime?: string | null;
+  timeZone?: string;
+}
 
 export interface DeadlineSettings {
   enabled: boolean;
@@ -40,7 +55,7 @@ function wallTime(date: Temporal.PlainDate, clock: string, timeZone: string): Te
     hour: time.hour, minute: time.minute, second: time.second, millisecond: time.millisecond,
     microsecond: time.microsecond, nanosecond: time.nanosecond, timeZone }, { disambiguation: "compatible", overflow: "reject" });
 }
-export function effectiveDeadline(task: Task, fallbackZone: string) {
+export function effectiveDeadline(task: DeadlineTask, fallbackZone: string) {
   const date = task.dueDate || ((task.kind === "EXAM" || task.kind === "EVENT") ? task.eventStartDate : null);
   const clock = task.dueDate ? task.dueTime : task.eventStartTime;
   if (!date) return null;
@@ -55,7 +70,7 @@ function sameSchedule(a: OwnedDeadlineNotification, b: OwnedDeadlineNotification
 
 /** Pure planner. D-4 has no delivery today, but may reserve future D-3..D-day. */
 export function reconcileDeadlineNotifications(
-  tasks: readonly Task[], settings: DeadlineSettings, now: string, scope: string,
+  tasks: readonly DeadlineTask[], settings: DeadlineSettings, now: string, scope: string,
   previouslyOwned: readonly OwnedDeadlineNotification[], unavailableIds: readonly number[] = [],
   hash: (key: string) => number = stableNotificationId,
 ): DeadlinePlan {

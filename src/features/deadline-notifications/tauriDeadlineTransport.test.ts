@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTauriDeadlineTransport } from "./tauriDeadlineTransport";
-import type { OwnedDeadlineNotification } from "./deadlinePlanner";
+import type { OwnedDeadlineNotification } from "@personal-os/domain/deadlines";
 
 const native = vi.hoisted(() => ({ tauri: true, invoke: vi.fn() }));
 vi.mock("../../lib/platform/capabilities", () => ({ isTauriRuntime: () => native.tauri }));

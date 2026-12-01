@@ -1,5 +1,5 @@
 import type { Task } from "../../types";
-import { reconcileDeadlineNotifications, type DeadlineSettings, type OwnedDeadlineNotification } from "./deadlinePlanner";
+import { reconcileDeadlineNotifications, type DeadlineSettings, type OwnedDeadlineNotification } from "@personal-os/domain/deadlines";
 import { DeadlineStorage } from "./deadlineStorage";
 
 export interface PendingDeadlineNotification { id: number; title?: string; body?: string }

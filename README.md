@@ -245,18 +245,20 @@ CashOS 일별 요약은 이 저장소가 생성하지 않는 외부 계약입니
 
 ## 개발과 검증
 
-의존성 설치:
+저장소 루트에서 `npm ci`를 실행하면 React 앱과 공통 패키지가 함께 연결됩니다. 마감 날짜와 예약 ID 계산은 `packages/domain`에서 관리하며, 앱과 테스트는 `@personal-os/domain/deadlines`를 사용합니다.
 
-```powershell
-npm.cmd install
-```
+| 대상 | 첫 설정 | 개발 실행 | 빌드 | 개발 포트 / 웹 자산 |
+| --- | --- | --- | --- | --- |
+| Windows | `npm run setup:windows` | `npm run dev:windows` | `npm run build:windows` | 1420 / `dist/windows` |
+| Android | `npm run setup:android` | `npm run dev:android` | `npm run build:android` (ARM64 디버그 APK) | 1421 / `dist/android` |
+| iOS | `npm run setup:ios` | `npm run dev:ios` | `npm run build:ios` | 1422 / `dist/ios` |
+| 웹 미리보기 | `npm ci` | `npm run dev` | `npm run build` | 1420 / `dist/web` |
 
-웹 개발 서버와 Tauri 개발 실행:
+Windows 설정 명령은 Tauri 환경 정보를 표시합니다. Android는 JDK, Android SDK·NDK와 대상 ABI의 Rust 타깃을 준비하고 `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`을 설정합니다. Android 설정 명령은 Gradle 프로젝트를 초기화하고 기존 Kotlin 알림 플러그인을 적용합니다. x86_64 에뮬레이터용 APK는 `npm run build:android -- --debug --target x86_64 --apk`로 만듭니다. iOS 설정 명령은 Xcode가 설치된 Mac에서 Apple 프로젝트를 초기화합니다. iOS 네이티브 실행에는 후속 Keychain 이식과 기기 서명 검증이 남아 있습니다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
 
-```powershell
-npm.cmd run dev
-npm.cmd run tauri:dev
-```
+플랫폼별 포트와 출력 디렉터리는 `src-tauri/tauri.*.conf.json`에서 설정합니다. 세 네이티브 대상은 서로 다른 Vite 캐시를 사용하므로 개발 서버를 동시에 실행할 수 있습니다. 모바일 개발 서버는 Tauri가 전달하는 `TAURI_DEV_HOST`에 바인딩됩니다.
+
+PowerShell이 `npm.ps1` 실행을 제한하는 환경에서는 `npm.cmd`를 사용할 수 있습니다. Windows에서 Android 개발 실행 중 심볼릭 링크 권한 오류가 발생하면 Windows 개발자 모드를 켜거나, `npm run build:android`로 만든 APK를 에뮬레이터에 설치해 실행할 수 있습니다.
 
 변경 전후 기본 검증:
 

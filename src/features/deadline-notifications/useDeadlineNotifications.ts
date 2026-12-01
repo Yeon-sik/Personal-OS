@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Task } from "../../types";
 import { DeadlineScheduler, type DeadlineRuntimeStatus } from "./deadlineScheduler";
 import { defaultDeadlineSettings, DeadlineStorage } from "./deadlineStorage";
-import type { DeadlineSettings } from "./deadlinePlanner";
+import type { DeadlineSettings } from "@personal-os/domain/deadlines";
 import { createTauriDeadlineTransport } from "./tauriDeadlineTransport";
 
 const storage = new DeadlineStorage(() => window.localStorage);
