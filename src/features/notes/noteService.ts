@@ -1,6 +1,6 @@
 import type { BackfillInput, Note } from "../../types";
-import { createEntityAuditFields } from "../../lib/dataTrust/backfillMetadata";
-import { createId } from "../../lib/storage/id";
+import { createEntityAuditFields } from "@personal-os/domain/backfill";
+import { createId } from "@personal-os/domain/id";
 
 function createTimestampForDate(date?: string): string {
   if (!date) {

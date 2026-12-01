@@ -16,21 +16,22 @@ import {
   setAutostartEnabled as setDesktopAutostartEnabled,
 } from "../../lib/desktop/autostart";
 import { getOrCreateDevice, upsertDevice } from "../../lib/device/device";
-import { localStorageAdapter } from "../../lib/storage/localStorageAdapter";
-import type { StorageAdapter } from "../../lib/storage/storageAdapter";
-import { createSyncQueue } from "../../lib/sync/syncQueue";
-import { initializeSyncState, sameScope, trackLocalChanges } from "../../lib/sync/syncState";
-import { reconcilePull, reconcileResult, reconcileRealtime } from "../../lib/sync/syncReconciliation";
+import { localStorageAdapter, type StorageAdapter } from "@personal-os/data/storage";
 import {
+  createSyncQueue,
+  initializeSyncState,
+  sameScope,
+  trackLocalChanges,
+  reconcilePull,
+  reconcileResult,
+  reconcileRealtime,
   createAppSyncClient,
   getConfiguredUserId,
-} from "../../lib/sync/syncClientFactory";
-import type {
-  FinanceDailySummary,
-  SyncClient,
-  SyncContext,
-  SyncStatus,
-} from "../../lib/sync/syncTypes";
+  type FinanceDailySummary,
+  type SyncClient,
+  type SyncContext,
+  type SyncStatus,
+} from "@personal-os/data/sync";
 import type { Device, LocalDataSnapshot } from "../../types";
 import {
   useSnapshotStore,

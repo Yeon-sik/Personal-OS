@@ -6,7 +6,7 @@ import type {
 import type {
   FinanceDailySummary,
   SyncStatus,
-} from "../../lib/sync/syncTypes";
+} from "@personal-os/data/sync";
 import { QuickActionOverlay } from "../command-center/quickActions/QuickActionOverlay";
 import { useQuickActionState } from "../command-center/quickActions/useQuickActionState";
 import { formatLocalDate } from "../fitness/fitnessDate";

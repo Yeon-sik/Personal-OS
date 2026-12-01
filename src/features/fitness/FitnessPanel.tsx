@@ -1,4 +1,4 @@
-import type { FitnessNutritionSummaryV1 } from "../fitness-summary/fitnessNutritionContract";
+import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 import { FitnessNutritionCard, formatNutritionMetric } from "../fitness-summary/FitnessNutritionCard";
 import { BarChart3, Download, Dumbbell, Salad, Scale } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -7,8 +7,8 @@ import type {
   LegacyWorkoutRecordV1,
   WeightRecord,
 } from "../../types";
-import type { SyncStatus } from "../../lib/sync/syncTypes";
-import { BACKFILL_LABEL } from "../../lib/dataTrust/backfillMetadata";
+import type { SyncStatus } from "@personal-os/data/sync";
+import { BACKFILL_LABEL } from "@personal-os/domain/backfill";
 import { formatLocalDate, getCurrentMonthRange } from "./fitnessDate";
 import {
   createFitnessExportFileName,

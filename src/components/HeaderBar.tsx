@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { APP_TAB_LABELS, type AppTab } from "../app/navigation";
 import type { Device } from "../types";
-import type { SyncStatus } from "../lib/sync/syncTypes";
+import type { SyncStatus } from "@personal-os/data/sync";
 import { getSyncStatusDescription, getSyncStatusLabel } from "./syncStatusPresentation";
 
 export type SaveState = "idle" | "saving" | "saved" | "error";

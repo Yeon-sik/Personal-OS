@@ -1,7 +1,7 @@
 import type { BackfillInput, Task } from "../../types";
-import { createEntityAuditFields } from "../../lib/dataTrust/backfillMetadata";
-import { createId } from "../../lib/storage/id";
-import { normalizeTaskPlanningFields, taskCompletionFields, validateTaskPlanning } from "./taskPlanning";
+import { createEntityAuditFields } from "@personal-os/domain/backfill";
+import { createId } from "@personal-os/domain/id";
+import { normalizeTaskPlanningFields, taskCompletionFields, validateTaskPlanning } from "@personal-os/domain/task-planning";
 
 // UI에는 soft delete 되지 않은 항목만 orderIndex 순서로 보여준다.
 export function getVisibleTasks(tasks: Task[]): Task[] {

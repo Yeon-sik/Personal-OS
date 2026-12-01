@@ -13,9 +13,8 @@ import {
   getVisibleProjects,
   getVisibleWorkstreams,
 } from "../features/dev-control/devControlService";
-import { localStorageAdapter } from "../lib/storage/localStorageAdapter";
-import type { StorageAdapter } from "../lib/storage/storageAdapter";
-import type { SyncClient } from "../lib/sync/syncTypes";
+import { localStorageAdapter, type StorageAdapter } from "@personal-os/data/storage";
+import type { SyncClient } from "@personal-os/data/sync";
 import { useMemoSyncRuntime } from "./sync/useMemoSyncRuntime";
 
 // Public facade used by App. Runtime orchestration and domain mutations live in

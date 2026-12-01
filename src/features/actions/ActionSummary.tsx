@@ -1,5 +1,5 @@
 import type { Task } from "../../types";
-import { ACTION_LABELS, normalizeActionFields } from "./actionModel";
+import { ACTION_LABELS, normalizeActionFields } from "@personal-os/domain/actions";
 import { actionStateLabel } from "./actionCalendar";
 
 export function ActionSummary({ task }: { task: Task }) {

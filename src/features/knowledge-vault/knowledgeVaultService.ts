@@ -11,8 +11,8 @@ import type {
   WorkstreamMilestone,
 } from "../../types";
 import { getPlatformCapabilities } from "../../lib/platform/capabilities";
-import { createEntityAuditFields } from "../../lib/dataTrust/backfillMetadata";
-import { createId } from "../../lib/storage/id";
+import { createEntityAuditFields } from "@personal-os/domain/backfill";
+import { createId } from "@personal-os/domain/id";
 
 export const KNOWLEDGE_DOCUMENT_TYPES: KnowledgeDocumentType[] = [
   "IDEA",

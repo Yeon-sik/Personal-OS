@@ -1,4 +1,4 @@
-import type { FitnessNutritionSummaryV1 } from "../fitness-summary/fitnessNutritionContract";
+import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 import type { DateRange } from "./recordAggregation";
 
 export interface FitnessNutritionMetrics {

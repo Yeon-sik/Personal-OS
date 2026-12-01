@@ -7,11 +7,11 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import type { LocalDataSnapshot } from "../../../types";
-import type { SyncStatus } from "../../../lib/sync/syncTypes";
+import type { SyncStatus } from "@personal-os/data/sync";
 import {
   BACKFILL_LABEL,
   hasBackfillMetadata,
-} from "../../../lib/dataTrust/backfillMetadata";
+} from "@personal-os/domain/backfill";
 import { formatKoreanDate } from "../../fitness/fitnessDate";
 import { formatNutritionMetric } from "../../fitness-summary/FitnessNutritionCard";
 import { formatMetric } from "../../fitness/stats/fitnessStats";

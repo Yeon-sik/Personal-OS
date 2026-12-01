@@ -5,7 +5,7 @@ import type {
   SupabaseConfigInput,
 } from "../lib/config/runtimeConfig";
 import type { DesktopQuickCaptureShortcutStatus } from "../lib/desktop/quickCapture";
-import type { SyncStatus } from "../lib/sync/syncTypes";
+import type { SyncStatus } from "@personal-os/data/sync";
 import type { Device } from "../types";
 import { ActiveDevicesSettingsSection } from "./settings/ActiveDevicesSettingsSection";
 import { AppearanceSettingsSection } from "./settings/AppearanceSettingsSection";

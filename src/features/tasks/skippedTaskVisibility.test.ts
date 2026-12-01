@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createEmptySnapshot } from "../../lib/storage/storageAdapter";
+import { createEmptySnapshot } from "@personal-os/data/storage";
 import { createTask } from "./taskService";
 import { getAgenda } from "../home/agenda";
 import { getCalendarMarkers, getDashboardStats, getProductivitySeries, getRecordsForDate } from "../records/recordAggregation";
 import { actionStateLabel } from "../actions/actionCalendar";
 import { reconcileDeadlineNotifications } from "@personal-os/domain/deadlines";
-import { sameActionContent } from "../actions/actionModel";
+import { sameActionContent } from "@personal-os/domain/actions";
 
 describe("skipped occurrence visibility", () => {
   const original = { ...createTask("이번 회차", 0, "a", "2027-01-04", null, "2027-01-01"), registrationState: "CONFIRMED" as const };

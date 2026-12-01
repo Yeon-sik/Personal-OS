@@ -1,5 +1,5 @@
 import type { LocalDataSnapshot } from "../../types";
-import type { FinanceDailySummary, FitnessReadModelName, SyncStatus } from "../../lib/sync/syncTypes";
+import type { FinanceDailySummary, FitnessReadModelName, SyncStatus } from "@personal-os/data/sync";
 import { formatKrw } from "../finance/financeCalendar";
 import { useFinanceCalendar } from "../finance/useFinanceCalendar";
 import { formatNutritionMetric } from "../fitness-summary/FitnessNutritionCard";

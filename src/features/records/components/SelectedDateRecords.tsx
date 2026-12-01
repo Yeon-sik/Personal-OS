@@ -7,7 +7,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import type { MealRecord, WeightRecord } from "../../../types";
-import type { FitnessNutritionSummaryV1 } from "../../fitness-summary/fitnessNutritionContract";
+import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 import { formatNutritionMetric } from "../../fitness-summary/FitnessNutritionCard";
 import { formatSharedWorkoutLabels, type SharedWorkoutSummary } from "../../fitness-summary/sharedWorkoutSummaries";
 import {
@@ -15,7 +15,7 @@ import {
   hasBackfillMetadata,
   isFutureLocalDate,
   isPastLocalDate,
-} from "../../../lib/dataTrust/backfillMetadata";
+} from "@personal-os/domain/backfill";
 import { formatKoreanDate } from "../../fitness/fitnessDate";
 import { formatMetric } from "../../fitness/stats/fitnessStats";
 import { getPlainTextFromNoteContent } from "../../notes/noteService";

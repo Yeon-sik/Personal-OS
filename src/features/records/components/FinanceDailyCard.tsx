@@ -1,5 +1,5 @@
 import { RefreshCw } from "lucide-react";
-import type { FinanceDailySummary } from "../../../lib/sync/syncTypes";
+import type { FinanceDailySummary } from "@personal-os/data/sync";
 import { formatKoreanDate } from "../../fitness/fitnessDate";
 import { formatKrw } from "../../finance/financeCalendar";
 

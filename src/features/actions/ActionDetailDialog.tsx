@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { Task, TaskDetailsChanges } from "../../types";
-import type { PendingRevision } from "../../lib/sync/syncState";
+import type { PendingRevision } from "@personal-os/data/sync";
 import { ActionDialog, actionButtonClass, actionInputClass } from "./ActionDialog";
 import { TaskDetailsEditor } from "../tasks/components/TaskDetailsEditor";
 import { completionDay } from "../tasks/taskPlanningPresentation";
 import { ActionSummary } from "./ActionSummary";
-import { ACTION_LABELS, normalizeActionFields } from "./actionModel";
+import { ACTION_LABELS, normalizeActionFields } from "@personal-os/domain/actions";
 import type { ActionActions } from "./useActionActions";
 import type { ActionEdit } from "./actionImport";
 

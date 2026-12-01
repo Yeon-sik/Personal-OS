@@ -4,10 +4,9 @@ import { applyImportedTasks, parseActionImport, prepareImport, editAction } from
 import { actionRolesOnDate, firstActionDate } from "./actionCalendar";
 import { exactInstant } from "./actionTime";
 import { actionId } from "./actionIdentity";
-import { createEmptySnapshot } from "../../lib/storage/storageAdapter";
-import { taskFromRow, taskToRow } from "../../lib/sync/supabase/mappers";
+import { createEmptySnapshot } from "@personal-os/data/storage";
+import { taskFromRow, taskToRow, makeTask } from "@personal-os/data/testing";
 import { getCalendarMarkers, getRecordsForDate } from "../records/recordAggregation";
-import { makeTask } from "../../lib/sync/supabase/testFixtures";
 
 describe("action import contract and calendar", () => {
   it("imports registration and exam separately and preserves null end time", async () => {

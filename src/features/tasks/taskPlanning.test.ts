@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEmptySnapshot } from "../../lib/storage/storageAdapter";
-import { initializeSyncState, trackLocalChanges } from "../../lib/sync/syncState";
+import { createEmptySnapshot } from "@personal-os/data/storage";
+import { initializeSyncState, trackLocalChanges } from "@personal-os/data/sync";
 import type { Task } from "../../types";
-import { sameActionContent } from "../actions/actionModel";
+import { sameActionContent } from "@personal-os/domain/actions";
 import { createTask, updateTask } from "./taskService";
-import { editTaskDetails, normalizeTaskPlanningFields, validateTaskPlanning } from "./taskPlanning";
+import { editTaskDetails, normalizeTaskPlanningFields, validateTaskPlanning } from "@personal-os/domain/task-planning";
 import { applyPreparedTaskTransition, prepareTaskTransition, recurrenceDate } from "./taskRecurrence";
 
 afterEach(() => vi.useRealTimers());

@@ -1,7 +1,7 @@
 import { ArrowUpRight, ClipboardList, FolderKanban, NotebookPen, Plus } from "lucide-react";
 import { useMemo } from "react";
 import type { LocalDataSnapshot } from "../../types";
-import type { SyncStatus } from "../../lib/sync/syncTypes";
+import type { SyncStatus } from "@personal-os/data/sync";
 import { getSyncStatusLabel } from "../../components/syncStatusPresentation";
 import { formatKoreanDate } from "../fitness/fitnessDate";
 import { getFitnessSummary } from "../fitness-summary/fitnessSummary";

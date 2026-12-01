@@ -1,19 +1,19 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { StorageAdapter } from "../lib/storage/storageAdapter";
-import { createEmptySnapshot } from "../lib/storage/storageAdapter";
-import { initializeSyncState, type PendingRevision } from "../lib/sync/syncState";
-import type {
-  AuthState,
-  FinanceDailySummary,
-  RealtimeOptions,
-  RealtimeSubscription,
-  SyncClient,
-  SyncContext,
-  SyncResult,
-  SyncStatus,
-} from "../lib/sync/syncTypes";
+import { createEmptySnapshot, type StorageAdapter } from "@personal-os/data/storage";
+import {
+  initializeSyncState,
+  type PendingRevision,
+  type AuthState,
+  type FinanceDailySummary,
+  type RealtimeOptions,
+  type RealtimeSubscription,
+  type SyncClient,
+  type SyncContext,
+  type SyncResult,
+  type SyncStatus,
+} from "@personal-os/data/sync";
 import type {
   Device,
   FitnessSummaryProjectionV2,
@@ -22,7 +22,7 @@ import type {
 } from "../types";
 import { getOrCreateDevice } from "../lib/device/device";
 import { getAutostartEnabled } from "../lib/desktop/autostart";
-import { makeMealRecord, makeWeightRecord, makeWorkoutRecord } from "../lib/sync/supabase/testFixtures";
+import { makeMealRecord, makeWeightRecord, makeWorkoutRecord } from "@personal-os/data/testing";
 import { useLocalSyncMemo } from "./useLocalSyncMemo";
 
 vi.mock("../lib/device/device", async () => {

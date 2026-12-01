@@ -3,9 +3,9 @@ import type { Device, LocalDataSnapshot, Task, TaskDetailsChanges } from "../../
 import type { SnapshotUpdater } from "../../app/sync/useSnapshotStore";
 import { applyImportedTasks, editAction, prepareImport, type ActionEdit, type ImportOutcome, type ImportSelection } from "./actionImport";
 import { actionId } from "./actionIdentity";
-import { nextTaskTimestamp } from "./actionModel";
-import type { PendingRevision } from "../../lib/sync/syncState";
-import { editTaskDetails, taskCompletionFields, validateTaskPlanning } from "../tasks/taskPlanning";
+import { nextTaskTimestamp } from "@personal-os/domain/actions";
+import type { PendingRevision } from "@personal-os/data/sync";
+import { editTaskDetails, taskCompletionFields, validateTaskPlanning } from "@personal-os/domain/task-planning";
 import { applyPreparedTaskTransition, prepareTaskTransition } from "../tasks/taskRecurrence";
 
 export type ActionUpdateChanges = Partial<ActionEdit & TaskDetailsChanges & Pick<Task, "isDone">>;

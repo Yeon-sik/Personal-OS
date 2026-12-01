@@ -91,7 +91,7 @@ src-tauri/src/lib.rs
 
 - `useLocalSyncMemo`의 반환 계약은 `App`과 UI가 의존하는 공개 경계입니다.
 - 모든 도메인 변경은 공통 `commitSnapshot`을 통해 최신 snapshot ref와 React state를 함께 갱신합니다.
-- LWW와 tombstone 병합의 기준 구현은 `src/lib/sync/merge.ts`입니다.
+- LWW와 tombstone 병합의 기준 구현은 `packages/data/src/sync/merge.ts`입니다.
 - Supabase row 변환, snapshot 입출력, Realtime, presence, finance query는 각각 별도 모듈이며 `SupabaseSyncClient`가 facade 역할을 합니다.
 - `RecordsPanel`, `FitnessPanel`, `ChecklistPanel`, `SettingsPanel`은 조립 책임을 유지하고 세부 UI와 상태 로직은 하위 component/hook으로 분리합니다.
 - Rust `lib.rs`의 추가 분리는 Windows native smoke를 수행할 수 있는 변경 단위에서만 진행합니다.
@@ -121,13 +121,13 @@ src/
   lib/
     auth/
     config/
-    dataTrust/
     desktop/
     device/
     platform/
-    storage/
-    sync/
   types/
+packages/
+  domain/src/       # 메모·할 일 타입, 일정 규칙, 감사 필드
+  data/src/         # 스냅샷 형식, 로컬 저장, Supabase 동기화
 src-tauri/
   capabilities/
   src/lib.rs
@@ -140,7 +140,7 @@ docs/
 
 ## 데이터 모델
 
-로컬 저장의 단위는 `LocalDataSnapshot`입니다. 아래는 [현재 타입 정의](src/types/entities.ts)의 필드 묶음입니다.
+세 플랫폼이 저장하는 단위는 `LocalDataSnapshot`입니다. [스냅샷 타입 정의](packages/data/src/snapshot.ts)
 
 ```text
 LocalDataSnapshot
@@ -245,7 +245,7 @@ CashOS 일별 요약은 이 저장소가 생성하지 않는 외부 계약입니
 
 ## 개발과 검증
 
-저장소 루트에서 `npm ci`를 실행하면 React 앱과 공통 패키지가 함께 연결됩니다. 마감 날짜와 예약 ID 계산은 `packages/domain`에서 관리하며, 앱과 테스트는 `@personal-os/domain/deadlines`를 사용합니다.
+저장소 루트에서 `npm ci`를 실행하면 React 앱과 공통 패키지가 함께 연결됩니다. 마감 날짜와 예약 ID, 할 일 정규화는 `packages/domain`에서 관리합니다. 앱은 `@personal-os/data/storage`로 기록을 복원·저장하고, `@personal-os/data/sync`로 변경 사항을 전송하거나 병합합니다. 기기 ID와 동기화 설정을 읽는 작업은 앱에서 담당합니다.
 
 | 대상 | 첫 설정 | 개발 실행 | 빌드 | 개발 포트 / 웹 자산 |
 | --- | --- | --- | --- | --- |

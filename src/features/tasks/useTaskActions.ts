@@ -3,7 +3,7 @@ import type { SnapshotUpdater } from "../../app/sync/useSnapshotStore";
 import type { BackfillInput, Device, LocalDataSnapshot, Task, TaskDetailsChanges } from "../../types";
 import { createTask, getNextOrderIndex, softDeleteTask, updateTask } from "./taskService";
 import { reorderTasksForDrop, type TaskDropPlacement } from "./taskReorder";
-import { editTaskDetails } from "./taskPlanning";
+import { editTaskDetails } from "@personal-os/domain/task-planning";
 import { applyPreparedTaskTransition, prepareTaskTransition, type TaskTransition } from "./taskRecurrence";
 
 interface UseTaskActionsOptions {

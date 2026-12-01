@@ -1,5 +1,5 @@
 import type { Task } from "../../types";
-import { normalizeActionFields } from "./actionModel";
+import { normalizeActionFields } from "@personal-os/domain/actions";
 import { calendarDate, exactInstant, addDays } from "./actionTime";
 
 export type ActionRole = "PLAN" | "WINDOW" | "DEADLINE" | "EVENT";

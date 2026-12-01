@@ -12,7 +12,7 @@ import type {
   DevWorkstreamStatus,
   KnowledgeDocumentType,
 } from "../../types";
-import { createId } from "../../lib/storage/id";
+import { createId } from "@personal-os/domain/id";
 import {
   createKnowledgeDocument,
   createKnowledgeDocumentFile,

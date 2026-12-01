@@ -17,7 +17,7 @@ export interface FitnessSummary {
   weightDeltaKg: number | null;
   latestMeal: MealRecord | null;
   todayHasMeal: boolean;
-  latestNutritionSummary: import("./fitnessNutritionContract").FitnessNutritionSummaryV1 | null;
+  latestNutritionSummary: import("@personal-os/data/fitness-nutrition").FitnessNutritionSummaryV1 | null;
   connection: FitnessConnectionSummary;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeWorkoutRecord } from "../../lib/sync/supabase/testFixtures";
+import { makeWorkoutRecord } from "@personal-os/data/testing";
 import type {
   FitnessSummaryProjectionV2,
   LocalDataSnapshot,
@@ -7,7 +7,7 @@ import type {
   Task,
   WeightRecord,
 } from "../../types";
-import type { FitnessNutritionSummaryV1 } from "../fitness-summary/fitnessNutritionContract";
+import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 import {
   getCalendarMarkers,
   getDashboardStats,

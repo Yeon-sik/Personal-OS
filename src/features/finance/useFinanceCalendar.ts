@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { FinanceDailySummary } from "../../lib/sync/syncTypes";
+import type { FinanceDailySummary } from "@personal-os/data/sync";
 import {
   getFinanceMonthRange,
   indexFinanceSummaries,

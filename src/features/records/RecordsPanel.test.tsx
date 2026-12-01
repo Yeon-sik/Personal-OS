@@ -1,8 +1,8 @@
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LocalDataSnapshot, Task } from "../../types";
-import type { FitnessNutritionSummaryV1 } from "../fitness-summary/fitnessNutritionContract";
-import type { SyncStatus } from "../../lib/sync/syncTypes";
+import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
+import type { SyncStatus } from "@personal-os/data/sync";
 import { QuickActionOverlay } from "../command-center/quickActions/QuickActionOverlay";
 import { RecordCalendar } from "./RecordCalendar";
 import { RecordsPanel } from "./RecordsPanel";

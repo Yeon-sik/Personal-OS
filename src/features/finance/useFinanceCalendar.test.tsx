@@ -1,6 +1,6 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FinanceDailySummary } from "../../lib/sync/syncTypes";
+import type { FinanceDailySummary } from "@personal-os/data/sync";
 import { useFinanceCalendar } from "./useFinanceCalendar";
 
 type Options = Parameters<typeof useFinanceCalendar>[0];

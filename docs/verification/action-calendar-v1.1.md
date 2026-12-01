@@ -26,7 +26,7 @@
 | 계정 연결 | 로컬 일정 ID·대기열을 함께 전환. 계정에 이미 있는 일정은 충돌 검토로 연결. 계정 쪽 미전송 수정이 있으면 먼저 동기화하도록 안내 |
 | 기존 화면 | 후보는 체크리스트·홈 실적에서 제외. 가져온 공식 일정은 체크리스트에서도 읽을 수 있으며 상세 화면에서 수정 |
 
-주요 코드: [actions](../../src/features/actions/), [recordAggregation.ts](../../src/features/records/recordAggregation.ts), [deltaPush.ts](../../src/lib/sync/supabase/deltaPush.ts), [syncReconciliation.ts](../../src/lib/sync/syncReconciliation.ts), [localStorageAdapter.ts](../../src/lib/storage/localStorageAdapter.ts).
+주요 코드: [actions](../../src/features/actions/), [recordAggregation.ts](../../src/features/records/recordAggregation.ts), [deltaPush.ts](../../packages/data/src/sync/supabase/deltaPush.ts), [syncReconciliation.ts](../../packages/data/src/sync/syncReconciliation.ts), [localStorageAdapter.ts](../../packages/data/src/storage/localStorageAdapter.ts).
 
 ## DB 적용과 데이터 보존
 
@@ -48,7 +48,7 @@
 - 내용 변경으로 취급해 `updated_at`을 현재 시각으로 올리지 않았다. 기기에 남아 있는 더 최신 오프라인 수정이 이후에도 정상 반영될 수 있도록 모든 기존 시각을 유지했다. LWW 트리거는 트랜잭션 종료 전에 복구한다.
 - 복구 전후 **전체 23행 / 삭제 표시 19행** 유지. 로그인 계정 소유는 **2 → 23행**, 기존 계정 잔여는 **21 → 0행**. 소유자 외 모든 필드의 집계 해시 `e60116bc2c0dcf8a1a7c521d22fc9543`가 동일했다. 기기 FK 누락 0건, LWW 트리거 활성 상태 확인.
 - 실제 DB에서 `authenticated` 역할로 앱과 같은 upsert 및 소유자별 재조회 수행: **23행 전송 / 23행 확인 / 23행 내용 보존**. 검증 트랜잭션은 롤백했다.
-- [실제 PostgreSQL 회귀 테스트](../../src/lib/sync/supabase/legacyNoteOwnership.test.ts) 4개와 기존 delta sync 20개, 총 **24개 통과**. 오류 재현 후 재시도 대기열 해제, 오프라인 최신 수정 보존, 삭제 복원 방지, 복수 계정 시 중단·롤백, 재실행 안전성, 무관한 소유자 보존을 확인했다. TypeScript 검사 통과.
+- [실제 PostgreSQL 회귀 테스트](../../packages/data/src/sync/supabase/legacyNoteOwnership.test.ts) 4개와 기존 delta sync 20개, 총 **24개 통과**. 오류 재현 후 재시도 대기열 해제, 오프라인 최신 수정 보존, 삭제 복원 방지, 복수 계정 시 중단·롤백, 재실행 안전성, 무관한 소유자 보존을 확인했다. TypeScript 검사 통과.
 - 앱 실행 코드 변경이나 재설치는 필요하지 않다. 실패 상태인 앱에서 수동 동기화를 다시 실행해야 한다. 네이티브 앱 화면에서의 오류 해제는 사용자 확인을 요청한 상태다.
 
 ### 최초 구현 검증

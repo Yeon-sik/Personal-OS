@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { Task, TaskDetailsChanges, TaskRecurrence, TaskChecklistItem } from "../../../types";
-import { createId } from "../../../lib/storage/id";
+import { createId } from "@personal-os/domain/id";
 import { actionButtonClass, actionInputClass } from "../../actions/ActionDialog";
 import { validDate } from "../../actions/actionTime";
 import { TASK_CATEGORIES } from "../taskPlanningPresentation";

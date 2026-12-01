@@ -14,7 +14,7 @@ import type {
   SupabaseConfigInput,
 } from "../../lib/config/runtimeConfig";
 import { isManagedSupabaseConfig } from "../../lib/config/runtimeConfig";
-import type { SyncStatus } from "../../lib/sync/syncTypes";
+import type { SyncStatus } from "@personal-os/data/sync";
 import { getSyncStatusDescription, getSyncStatusLabel } from "../syncStatusPresentation";
 
 interface SupabaseSettingsSectionProps {

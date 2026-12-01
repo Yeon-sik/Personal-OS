@@ -1,7 +1,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { StorageAdapter } from "../lib/storage/storageAdapter";
-import { LocalOnlySyncClient } from "../lib/sync/localOnlySyncClient";
+import type { StorageAdapter } from "@personal-os/data/storage";
+import { LocalOnlySyncClient } from "@personal-os/data/sync";
 import { getOrCreateDevice } from "../lib/device/device";
 import { emptySnapshot, entity } from "../features/home/testFixtures";
 import { actionId } from "../features/actions/actionIdentity";

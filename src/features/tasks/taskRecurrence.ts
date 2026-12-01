@@ -1,7 +1,7 @@
 import { Temporal } from "@js-temporal/polyfill";
 import type { LocalDataSnapshot, Task, TaskRecurrence } from "../../types";
 import { actionId } from "../actions/actionIdentity";
-import { taskCompletionFields, validateTaskPlanning } from "./taskPlanning";
+import { taskCompletionFields, validateTaskPlanning } from "@personal-os/domain/task-planning";
 
 export type TaskTransition = "COMPLETE" | "REOPEN" | "SKIP";
 export interface PreparedTaskTransition { task: Task; nextTask?: Task; }

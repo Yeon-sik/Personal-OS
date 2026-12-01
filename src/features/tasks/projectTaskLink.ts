@@ -1,6 +1,6 @@
 import type { LocalDataSnapshot, Task } from "../../types";
 import { validDate } from "../actions/actionTime";
-import { normalizeActionFields } from "../actions/actionModel";
+import { normalizeActionFields } from "@personal-os/domain/actions";
 import { createTask, getNextOrderIndex, updateTask } from "./taskService";
 
 export const PROJECT_TASK_NAMESPACE = "personal-os.project-action";

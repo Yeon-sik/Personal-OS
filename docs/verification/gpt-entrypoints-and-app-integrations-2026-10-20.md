@@ -61,7 +61,7 @@ FitnessApp 발행 코드 `FitnessSummaryPublisher.publish`는 `upsert_fitness_su
 
 CashOS에는 `expense_recovery_krw`, `personal_expense_krw`도 있지만 Personal OS는 현재 기본 수입·지출·순액·건수만 읽는다. 최신 확장 지표까지 모두 통합된 상태는 아니다.
 
-근거: [수신 계약](../../src/lib/sync/supabase/snapshotIo.ts), [운동 표시 조건](../../src/features/fitness-summary/sharedWorkoutSummaries.ts), [영양 계약](../../src/features/fitness-summary/fitnessNutritionContract.ts), [체중 표시 조건](../../src/features/fitness/FitnessPanel.tsx), [CashOS 조회](../../src/lib/sync/supabase/financeSummary.ts), [금융 갱신](../../src/features/finance/useFinanceCalendar.ts), [GitHub 어댑터](../../src/features/dev-control/github/githubApi.ts).
+근거: [수신 계약](../../packages/data/src/sync/supabase/snapshotIo.ts), [운동 표시 조건](../../src/features/fitness-summary/sharedWorkoutSummaries.ts), [영양 계약](../../packages/data/src/fitnessNutrition.ts), [체중 표시 조건](../../src/features/fitness/FitnessPanel.tsx), [CashOS 조회](../../packages/data/src/sync/supabase/financeSummary.ts), [금융 갱신](../../src/features/finance/useFinanceCalendar.ts), [GitHub 어댑터](../../src/features/dev-control/github/githubApi.ts).
 
 ## 4. 설정 화면의 나머지 연결 기능
 
@@ -69,7 +69,7 @@ CashOS에는 `expense_recovery_krw`, `personal_expense_krw`도 있지만 Persona
 - **Supabase 데이터 편집기:** 데스크톱 Tauri에서 별도 PAT 권한으로 프로젝트·테이블을 조회하고 기존 행을 갱신한다. 앱 계정 동기화 및 GPT 일정 가져오기와 인증·저장 흐름이 다르다.
 - **HealthTrace·PriceTrace 등:** 현재 Personal OS 수신 소스에 직접 연동 어댑터가 확인되지 않았다. 관련 원앱을 설치·등록했다는 사실만으로 Personal OS에 데이터가 나타난다고 볼 수 없다.
 
-근거: [설정 목록](../../src/components/SettingsPanel.tsx), [지식 보관함 지원 범위](../../src/features/knowledge-vault/knowledgeVaultService.ts), [문서 메타데이터](../../src/types/entities.ts), [DB Editor 환경 제한](../../src/features/db-editor/window.ts).
+근거: [설정 목록](../../src/components/SettingsPanel.tsx), [지식 보관함 지원 범위](../../src/features/knowledge-vault/knowledgeVaultService.ts), [문서 메타데이터](../../packages/domain/src/types/entities.ts), [DB Editor 환경 제한](../../src/features/db-editor/window.ts).
 
 ## 5. 확인된 문제와 우선순위
 

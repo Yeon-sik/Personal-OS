@@ -1,15 +1,12 @@
-export interface RuntimeConfig {
-  supabaseUrl: string;
-  supabaseAnonKey: string;
+import type { SupabaseConfigInput } from "@personal-os/data/sync";
+
+export type { SupabaseConfigInput } from "@personal-os/data/sync";
+
+export interface RuntimeConfig extends SupabaseConfigInput {
   boundUserId: string;
   loaded: boolean;
   sourcePath: string | null;
 }
-
-export type SupabaseConfigInput = Pick<
-  RuntimeConfig,
-  "supabaseUrl" | "supabaseAnonKey"
->;
 
 const SUPABASE_CONFIG_STORAGE_KEY = "localsyncmemo:supabase-config:v2";
 const LEGACY_SUPABASE_CONFIG_STORAGE_KEY = "localsyncmemo:supabase-config:v1";

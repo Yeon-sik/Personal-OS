@@ -5,11 +5,11 @@ import type {
   Task,
   WeightRecord,
 } from "../../types";
-import type { FitnessNutritionSummaryV1 } from "../fitness-summary/fitnessNutritionContract";
+import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
 import {
   countBackfilledRecords,
   hasBackfillMetadata,
-} from "../../lib/dataTrust/backfillMetadata";
+} from "@personal-os/domain/backfill";
 import { formatLocalDate, isWithinDateRange, parseDateInput } from "../fitness/fitnessDate";
 import { getVisibleSharedWorkouts, type SharedWorkoutSummary } from "../fitness-summary/sharedWorkoutSummaries";
 import { actionRolesOnDate, actionDatesInRange } from "../actions/actionCalendar";

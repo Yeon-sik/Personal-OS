@@ -2,7 +2,7 @@ import type {
   MealRecord,
   WeightRecord,
 } from "../../../types";
-import { countBackfilledRecords } from "../../../lib/dataTrust/backfillMetadata";
+import { countBackfilledRecords } from "@personal-os/domain/backfill";
 import { isWithinDateRange } from "../fitnessDate";
 import { formatSharedWorkoutLabels, type SharedWorkoutSummary } from "../../fitness-summary/sharedWorkoutSummaries";
 
