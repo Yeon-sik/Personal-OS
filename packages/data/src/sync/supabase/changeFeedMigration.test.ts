@@ -3,6 +3,14 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { WRITE_COLLECTIONS, type SyncCursor } from "../syncState";
 import type { ChangePage } from "./changeFeed";
+import { pullSnapshotChanges } from "./changeFeed";
+import { pushSnapshotChanges } from "./deltaPush";
+import type { SnapshotTransport } from "./snapshotIo";
+import type { NoteRow } from "./rows";
+import { initializeSyncState, trackLocalChanges } from "../syncState";
+import { reconcilePull, reconcilePush } from "../syncReconciliation";
+import { makeDevice, makeNote, makeSnapshot } from "../../../testing/fixtures";
+import type { LocalDataSnapshot } from "../../snapshot";
 
 const userA = "00000000-0000-4000-8000-000000000001";
 const userB = "00000000-0000-4000-8000-000000000002";
@@ -78,6 +86,79 @@ beforeEach(async () => {
 afterAll(async () => { await db?.close(); });
 
 describe("incremental sync migration in local PostgreSQL", () => {
+  it("converges three offline profiles after reconnect, stale edit and deletion using the SQL change feed", async () => {
+    await db.exec(`alter table public.notes add column smoke_row jsonb;
+      create temporary table smoke_devices (id text primary key);
+      grant select, insert, update on smoke_devices to authenticated;`);
+    const scope = { userId: userA, backend: "local-fixture" };
+    const deviceIds = ["windows", "android", "ios"];
+    const startingCursor = await cursor();
+    const profiles: LocalDataSnapshot[] = deviceIds.map(id => {
+      const initial = initializeSyncState(makeSnapshot(), scope, id);
+      return { ...initial, syncState: { ...initial.syncState!, cursor: startingCursor } };
+    });
+    const transport: SnapshotTransport = {
+      async upsertRows(table, values) {
+        if (table === "devices") {
+          const device = values as { id: string };
+          await db.query("insert into smoke_devices values ($1) on conflict do nothing", [device.id]);
+        } else {
+          expect(table).toBe("notes");
+          for (const note of (Array.isArray(values) ? values : [values]) as NoteRow[]) {
+            await db.query(`insert into notes (id,user_id,content,updated_at,deleted_at,device_id,smoke_row)
+              values ($1,$2,$3,$4,$5,$6,$7)
+              on conflict (id) do update set content=excluded.content, updated_at=excluded.updated_at,
+              deleted_at=excluded.deleted_at, device_id=excluded.device_id, smoke_row=excluded.smoke_row`,
+              [note.id, note.user_id, note.content, note.updated_at, note.deleted_at, note.device_id, JSON.stringify(note)]);
+          }
+        }
+        return { error: null };
+      },
+      async selectRows<Row>(table: string, userId: string, options?: { ids?: string[] }) {
+        expect(table).toBe("notes");
+        const result = await db.query<{ smoke_row: Row }>("select smoke_row from notes where user_id=$1 and id=any($2::text[])", [userId, options?.ids]);
+        return { data: result.rows.map(row => row.smoke_row), error: null };
+      },
+    };
+    const feed = { getCursor: cursor, readChanges: changes };
+    async function reconnect(index: number) {
+      const base = profiles[index];
+      const fetched = await pullSnapshotChanges(transport, feed, base, userA);
+      const merged = reconcilePull(base, fetched.snapshot, base);
+      const pushed = await pushSnapshotChanges(transport, merged, {
+        ...scope, device: makeDevice({ id: deviceIds[index] }),
+      }, "2026-08-06T00:00:00Z");
+      expect(pushed.error).toBeNull();
+      profiles[index] = reconcilePush(merged, pushed.snapshot, pushed.acknowledged);
+    }
+    function edit(index: number, date: string, content: string, deletedAt: string | null = null) {
+      const base = profiles[index];
+      const note = makeNote({ id: "shared-note", updatedAt: date, deviceId: deviceIds[index], content, deletedAt });
+      profiles[index] = trackLocalChanges(base, { ...base, notes: [note] }, deviceIds[index]);
+    }
+    await asRole("authenticated", async () => {
+      edit(0, "2026-08-01T12:00:00Z", "Windows memo");
+      await reconnect(0);
+      await reconnect(1);
+      await reconnect(2);
+      edit(1, "2026-08-03T12:00:00Z", "Android edit");
+      edit(2, "2026-08-02T12:00:00Z", "Offline iOS edit");
+      await reconnect(1);
+      await reconnect(2);
+      await reconnect(0);
+      expect(profiles.map(profile => profile.notes[0].content)).toEqual(Array(3).fill("Android edit"));
+      const deleted = "2026-08-05T12:00:00Z";
+      edit(2, deleted, "Android edit", deleted);
+      for (const index of [2, 0, 1, 2]) await reconnect(index);
+      for (const profile of profiles) {
+        expect(profile.notes).toHaveLength(1);
+        expect(profile.notes[0]).toMatchObject({ id: "shared-note", deletedAt: deleted });
+        expect(profile.syncState?.pending).toEqual([]);
+      }
+      expect((await db.query("select id from smoke_devices")).rows).toHaveLength(3);
+    });
+  });
+
   it("logs only accepted LWW writes, including the equal-time tombstone", async () => {
     const start = await cursor();
     await db.query("insert into public.notes(id,user_id,content,updated_at) values ('note',$1,'winner','2026-08-02')", [userA]);

@@ -889,6 +889,29 @@ describe("useLocalSyncMemo", () => {
     expect(currentHook.tasks.filter(row => row.id === task.id)).toHaveLength(1);
   });
 
+  it("resumes once after a background transition and restores pull, heartbeat and live subscriptions", async () => {
+    const events = new EventTarget();
+    window.addEventListener = events.addEventListener.bind(events);
+    window.removeEventListener = events.removeEventListener.bind(events);
+    const trace: string[] = [];
+    const client = new FakeSyncClient(trace);
+    await renderHook(new RestartStorage(checkpoint()), client);
+    await settleInitialSave();
+    trace.length = 0;
+    await act(async () => {
+      events.dispatchEvent(new Event("blur"));
+      events.dispatchEvent(new Event("focus"));
+      events.dispatchEvent(new Event("focus"));
+      events.dispatchEvent(new Event("online"));
+      await flushEffects(40);
+    });
+    expect(trace.filter(step => step === "pull")).toHaveLength(1);
+    expect(trace.indexOf("push")).toBeGreaterThan(trace.indexOf("pull"));
+    expect(trace.filter(step => step === "realtime")).toHaveLength(1);
+    expect(trace.filter(step => step === "heartbeat")).toHaveLength(1);
+    expect(client.realtimeUnsubscribeCount).toBe(1);
+  });
+
   it("keeps a failed quick capture retryable without publishing a duplicate", async () => {
     const storage = new RestartStorage(checkpoint());
     await renderHook(storage, new FakeSyncClient());

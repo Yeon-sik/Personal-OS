@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-device=$(xcrun simctl list devices available -j | python3 -c '
+pair=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
 runtimes=json.load(sys.stdin)["devices"]
-phones=[d for r,devices in runtimes.items() if ".iOS-" in r for d in devices if "iPhone" in d["name"] and d["isAvailable"]]
+phones=[(r,d["deviceTypeIdentifier"]) for r,devices in runtimes.items() if ".iOS-" in r for d in devices if "iPhone" in d["name"] and d["isAvailable"]]
 if not phones: sys.exit("No iPhone simulator is available")
-print(phones[-1]["udid"])')
+print(*phones[-1])')
+read -r runtime model <<< "$pair"
+device=$(xcrun simctl create "Personal OS smoke $$" "$model" "$runtime")
+cleanup() { xcrun simctl shutdown "$device" >/dev/null 2>&1 || true; xcrun simctl delete "$device"; }
+trap cleanup EXIT
 target=aarch64-sim
 if [[ $(uname -m) == x86_64 ]]; then target=x86_64; fi
 xcrun simctl bootstatus "$device" -b
@@ -27,11 +31,13 @@ PY
 xcrun simctl install "$device" "$app"
 xcrun simctl launch "$device" com.yeonsik.note
 xcrun simctl terminate "$device" com.yeonsik.note
-suite="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/personal-os-smoke"
-mkdir -p "$suite"
+suite=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/personal-os-smoke.XXXXXX")
 cp -R scripts/ios-smoke/. "$suite"
 (cd "$suite" && xcodegen generate)
-xcodebuild -quiet test -project "$suite/PersonalOSSmoke.xcodeproj" -scheme PersonalOSSmoke \
+xcodebuild test -project "$suite/PersonalOSSmoke.xcodeproj" -scheme PersonalOSSmoke \
   -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
-  -resultBundlePath "$suite/result.xcresult"
+  -resultBundlePath "$suite/result.xcresult" || {
+    xcrun xcresulttool get test-results tests --path "$suite/result.xcresult" || true
+    exit 1
+  }
 python3 scripts/ios-smoke/verify-storage.py "$(xcrun simctl get_app_container "$device" com.yeonsik.note data)"

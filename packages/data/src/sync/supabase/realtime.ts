@@ -433,6 +433,7 @@ interface RealtimeClientLike {
   removeChannel(channel: unknown): Promise<unknown>;
 }
 
+let subscriptionSequence = 0;
 export function createSupabaseRealtimeTransport(
   supabase: SupabaseClient,
 ): RealtimeTransport {
@@ -440,7 +441,9 @@ export function createSupabaseRealtimeTransport(
 
   return {
     subscribe(userId, onChange, onStatus) {
-      let channel = client.channel(`localsyncmemo:${userId}`);
+      // Removing a channel is asynchronous. Reusing its topic during resume
+      // would attach handlers to the old channel as it leaves.
+      let channel = client.channel(`localsyncmemo:${userId}:${++subscriptionSequence}`);
 
       for (const tableName of REALTIME_TABLES) {
         channel = channel.on(

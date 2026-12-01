@@ -461,7 +461,9 @@ pub fn run() {
                     None::<Vec<&str>>,
                 ))?;
                 setup_global_shortcut(app)?;
-                setup_tray(app)?;
+                if let Err(error) = setup_tray(app) {
+                    eprintln!("System tray is unavailable: {error}");
+                }
             }
 
             Ok(())
@@ -473,7 +475,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_notification::init());
     #[cfg(desktop)]
     let builder = builder.on_window_event(|window, event| {
-        if window.label() == "main" {
+        if window.label() == "main" && window.app_handle().tray_by_id("main-tray").is_some() {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = window.hide();

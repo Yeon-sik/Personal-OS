@@ -335,6 +335,7 @@ export function App() {
         </button>
 
         <QuickCapturePanel
+          ready={memo.isReady}
           isOpen={quickCapture.isOpen}
           mode={quickCapture.mode}
           shortcutStatus={quickCapture.shortcutStatus}

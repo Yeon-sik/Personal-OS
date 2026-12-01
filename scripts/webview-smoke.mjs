@@ -37,7 +37,7 @@ function evaluate(expression) {
       else resolve(msg.result.result.value);
     }
     socket.addEventListener("message", listener);
-    socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+    socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, returnByValue: true, awaitPromise: true } }));
   });
 }
 try {
@@ -56,8 +56,17 @@ try {
     await until(() => evaluate('Boolean(document.querySelector("[aria-label=\'빠른 입력\'] textarea"))'), "Quick capture failed to open");
     if (step === "memo") await evaluate('[...document.querySelectorAll("[role=dialog] button")].find(b => b.textContent.trim() === "메모").click()');
     const content = JSON.stringify("Local smoke " + step);
+    await until(() => evaluate('[...document.querySelectorAll("[role=dialog] button")].some(b => b.textContent.trim() === "저장" && !b.disabled)'), "Local store did not become ready");
     await evaluate('(function(){const e=document.querySelector("[role=dialog] textarea"); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(e,' + content + '); e.dispatchEvent(new Event("input",{bubbles:true}));})()');
     await evaluate('[...document.querySelectorAll("[role=dialog] button")].find(b => b.textContent.trim() === "저장").click()');
-    await until(() => evaluate('!document.querySelector("[aria-label=\'빠른 입력\']")'), "Quick capture did not commit");
+    await until(async () => {
+      const message = await evaluate('document.querySelector("[role=dialog] [role=alert]")?.textContent');
+      if (message) throw Error("Quick capture: " + message);
+      return evaluate('!document.querySelector("[aria-label=\'빠른 입력\']")');
+    }, "Quick capture did not commit");
   }
+} catch (error) {
+  const ui = await evaluate('({target:window.__PERSONAL_OS_TARGET__,device:!!localStorage.getItem("localsyncmemo:device:v1"),stored:!!localStorage.getItem("localsyncmemo:snapshot:v2"),dialog:document.querySelector("[role=dialog]")?.innerText,alerts:[...document.querySelectorAll("[role=alert]")].map(e=>e.textContent)})');
+  console.error(ui);
+  throw error;
 } finally { socket.close(); }

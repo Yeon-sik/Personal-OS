@@ -408,6 +408,7 @@ export function useMemoSyncRuntime(
         });
       },
       onError: (message) => {
+        if (!isSubscribed) return;
         setError(message);
         setSyncStatus((current) => ({ ...current, mode: "error", label: "error", detail: message }));
       },
@@ -688,12 +689,12 @@ export function useMemoSyncRuntime(
     const handleOnline = () => {
       if (syncing) return;
       syncing = true;
-      void manualSync().finally(() => { syncing = false; });
+      void manualSync().finally(() => {
+        syncing = false;
+        if (!remoteSyncBlockedRef.current) setResumeEpoch(value => value + 1);
+      });
     };
-    const stopResume = onAppResume(() => {
-      setResumeEpoch(value => value + 1);
-      handleOnline();
-    });
+    const stopResume = onAppResume(handleOnline);
     window.addEventListener("online", handleOnline);
     return () => {
       stopResume();

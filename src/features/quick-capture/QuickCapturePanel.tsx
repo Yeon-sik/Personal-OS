@@ -11,10 +11,12 @@ import {
   X,
 } from "lucide-react";
 import type { DesktopQuickCaptureShortcutStatus } from "@personal-os/platform/desktop/quickCapture";
+import { isAndroidLikeRuntime } from "@personal-os/platform/capabilities";
 import type { QuickCaptureMode } from "./quickCaptureParser";
 
 interface QuickCapturePanelProps {
   isOpen: boolean;
+  ready: boolean;
   mode: QuickCaptureMode;
   shortcutStatus: DesktopQuickCaptureShortcutStatus;
   onClose: () => void;
@@ -40,6 +42,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
 
 export function QuickCapturePanel({
   isOpen,
+  ready,
   mode,
   shortcutStatus,
   onClose,
@@ -69,7 +72,7 @@ export function QuickCapturePanel({
   }
 
   async function submitDraft() {
-    if (savingRef.current) return;
+    if (!ready || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     try {
@@ -82,8 +85,8 @@ export function QuickCapturePanel({
 
       setDraft("");
       setSaveError(null);
-    } catch {
-      setSaveError("로컬 저장에 실패했습니다. 다시 저장해 주세요.");
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "로컬 저장에 실패했습니다. 다시 저장해 주세요.");
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -151,9 +154,9 @@ export function QuickCapturePanel({
             <div className="text-sm font-semibold tracking-normal">
               빠른 입력
             </div>
-            <div className="mt-0.5 truncate text-[11px] text-neutral-400">
+            {!isAndroidLikeRuntime() && <div className="mt-0.5 truncate text-[11px] text-neutral-400">
               {getShortcutLabel(shortcutStatus)}
-            </div>
+            </div>}
           </div>
 
           <button
@@ -214,17 +217,17 @@ export function QuickCapturePanel({
         />
 
         <div className="mt-3 flex min-h-9 items-center gap-2">
-          <div className="min-w-0 flex-1 text-xs text-red-300">
+          <div role="alert" className="min-w-0 flex-1 text-xs text-red-300">
             {saveError}
           </div>
           <button
             type="button"
             onClick={submitDraft}
-            disabled={saving}
+            disabled={!ready || saving}
             className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-teal-400 px-3 text-sm font-semibold text-black transition hover:bg-teal-300"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
-            <span>{saving ? "저장 중" : "저장"}</span>
+            <span>{!ready ? "저장소 준비 중" : saving ? "저장 중" : "저장"}</span>
           </button>
         </div>
       </div>

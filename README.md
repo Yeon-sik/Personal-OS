@@ -245,7 +245,7 @@ CashOS 일별 요약은 이 저장소가 생성하지 않는 외부 계약입니
 
 ## 개발과 검증
 
-저장소 루트에서 `npm ci`를 실행하면 React 앱과 공통 패키지가 함께 연결됩니다. 마감 날짜와 예약 ID, 할 일 정규화는 `packages/domain`에서 관리합니다. 앱은 `@personal-os/data/storage`로 기록을 복원·저장하고, `@personal-os/data/sync`로 변경 사항을 전송하거나 병합합니다. 기기 ID와 동기화 설정을 읽는 작업은 앱에서 담당합니다.
+저장소 루트에서 `npm ci`를 실행하면 세 앱이 사용하는 React 화면과 공통 패키지가 연결됩니다. 메모·할 일, 반복 규칙과 마감일 계산은 `packages/domain`에서 수정합니다. 저장·동기화와 달력 집계는 `packages/data`, 기기 ID·설정·앱 복귀·알림 어댑터는 `packages/platform`에 있습니다. 시스템 트레이, 키체인, 파일 선택처럼 운영체제 API가 필요한 구현은 `src-tauri`에 있습니다.
 
 | 대상 | 첫 설정 | 개발 실행 | 빌드 | 개발 포트 / 웹 자산 |
 | --- | --- | --- | --- | --- |
@@ -254,7 +254,9 @@ CashOS 일별 요약은 이 저장소가 생성하지 않는 외부 계약입니
 | iOS | `npm run setup:ios` | `npm run dev:ios` | `npm run build:ios` | 1422 / `dist/ios` |
 | 웹 미리보기 | `npm ci` | `npm run dev` | `npm run build` | 1420 / `dist/web` |
 
-Windows 설정 명령은 Tauri 환경 정보를 표시합니다. Android는 JDK, Android SDK·NDK와 대상 ABI의 Rust 타깃을 준비하고 `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`을 설정합니다. Android 설정 명령은 Gradle 프로젝트를 초기화하고 기존 Kotlin 알림 플러그인을 적용합니다. x86_64 에뮬레이터용 APK는 `npm run build:android -- --debug --target x86_64 --apk`로 만듭니다. iOS 설정 명령은 Xcode가 설치된 Mac에서 Apple 프로젝트를 초기화합니다. iOS 네이티브 실행에는 후속 Keychain 이식과 기기 서명 검증이 남아 있습니다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
+Windows 설정 명령은 MSVC와 WebView2 상태를 표시합니다. Android는 JDK, Android SDK·NDK와 대상 ABI의 Rust 타깃을 준비하고 `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`을 설정합니다. Android 설정 명령은 Gradle 프로젝트에 알림과 Keystore 초기화를 적용합니다. x86_64 에뮬레이터용 APK는 `npm run build:android -- --debug --target x86_64 --apk`로 만듭니다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
+
+Mac에서는 Xcode와 iOS 시뮬레이터를 설치한 뒤 `npm run setup:ios`, `npm run dev:ios`를 실행합니다. 설치된 iPhone 시뮬레이터에서 테스트용 메모와 할 일의 재시작 보존을 확인하는 명령은 `bash scripts/ios-simulator-smoke.sh`입니다. 자동 검증은 새 시뮬레이터에서 실행합니다. 실제 iPhone에 설치할 때는 Xcode에서 개발 팀과 해당 기기의 서명을 설정합니다.
 
 플랫폼별 포트와 출력 디렉터리는 `src-tauri/tauri.*.conf.json`에서 설정합니다. 세 네이티브 대상은 서로 다른 Vite 캐시를 사용하므로 개발 서버를 동시에 실행할 수 있습니다. 모바일 개발 서버는 Tauri가 전달하는 `TAURI_DEV_HOST`에 바인딩됩니다.
 

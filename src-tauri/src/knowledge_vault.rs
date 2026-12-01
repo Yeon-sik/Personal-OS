@@ -142,21 +142,32 @@ fn target_path(vault: &Path, relative_path: &str, create_parent: bool) -> Result
     let relative = validate_relative_path(relative_path)?;
     let vault = fs::canonicalize(vault)
         .map_err(|error| format!("Knowledge Vault root를 확인하지 못했습니다: {error}"))?;
-    let target = vault.join(relative);
-    let parent = target
-        .parent()
-        .ok_or_else(|| "Vault target parent가 없습니다.".to_string())?;
-
-    if create_parent {
-        fs::create_dir_all(parent)
-            .map_err(|error| format!("Knowledge Vault 폴더를 만들지 못했습니다: {error}"))?;
+    let mut current = vault.clone();
+    let mut components = relative.components().peekable();
+    while let Some(component) = components.next() {
+        current.push(component.as_os_str());
+        match fs::symlink_metadata(&current) {
+            Ok(_) => {
+                let resolved = fs::canonicalize(&current)
+                    .map_err(|error| format!("Vault 경로를 확인하지 못했습니다: {error}"))?;
+                if !resolved.starts_with(&vault) {
+                    return Err("Vault 외부 경로가 차단되었습니다.".into());
+                }
+                current = resolved;
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                if components.peek().is_some() {
+                    if !create_parent {
+                        return Err("Vault 폴더를 찾지 못했습니다.".into());
+                    }
+                    fs::create_dir_all(&current)
+                        .map_err(|e| format!("Vault 폴더를 만들지 못했습니다: {e}"))?;
+                }
+            }
+            Err(error) => return Err(format!("Vault 경로를 확인하지 못했습니다: {error}")),
+        }
     }
-    let canonical_parent = fs::canonicalize(parent)
-        .map_err(|error| format!("Knowledge Vault target parent를 확인하지 못했습니다: {error}"))?;
-    if !canonical_parent.starts_with(&vault) {
-        return Err("Vault 외부 경로가 차단되었습니다.".to_string());
-    }
-    Ok(target)
+    Ok(current)
 }
 
 fn atomic_write(path: &Path, contents: &str) -> Result<bool, String> {
