@@ -26,3 +26,12 @@ PY
 )
 xcrun simctl install "$device" "$app"
 xcrun simctl launch "$device" com.yeonsik.note
+xcrun simctl terminate "$device" com.yeonsik.note
+suite="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/personal-os-smoke"
+mkdir -p "$suite"
+cp -R scripts/ios-smoke/. "$suite"
+(cd "$suite" && xcodegen generate)
+xcodebuild -quiet test -project "$suite/PersonalOSSmoke.xcodeproj" -scheme PersonalOSSmoke \
+  -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+  -resultBundlePath "$suite/result.xcresult"
+python3 scripts/ios-smoke/verify-storage.py "$(xcrun simctl get_app_container "$device" com.yeonsik.note data)"

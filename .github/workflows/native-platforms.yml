@@ -10,10 +10,62 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-platforms-${{ github.ref }}
+  group: native-matrix-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm run build:windows -- --debug --no-bundle
+      - name: Run the Windows app with isolated local data
+        run: ./scripts/windows-smoke.ps1
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Set up Android
+        run: |
+          echo "NDK_HOME=$(find "$ANDROID_HOME/ndk" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm run setup:android -- --ci
+      - run: npm run build:android -- --debug --target x86_64 --apk --ci
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          script: bash scripts/android-smoke.sh
   ios:
     runs-on: macos-15
     timeout-minutes: 55
@@ -40,3 +92,8 @@ jobs:
           npm run setup:ios -- --ci
       - name: Build and launch on an iPhone simulator
         run: bash scripts/ios-simulator-smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-ui-result
+          path: ${{ runner.temp }}/personal-os-smoke/result.xcresult

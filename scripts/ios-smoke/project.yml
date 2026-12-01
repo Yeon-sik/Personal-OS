@@ -1,0 +1,30 @@
+name: PersonalOSSmoke
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_VERSION: "5.0"
+targets:
+  SmokeHost:
+    type: application
+    platform: iOS
+    sources: [Host]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.yeonsik.smokehost
+  SmokeTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: SmokeHost
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.yeonsik.smoketests
+      TEST_TARGET_NAME: SmokeHost
+schemes:
+  PersonalOSSmoke:
+    build:
+      targets:
+        SmokeHost: all
+        SmokeTests: [test]
+    test:
+      targets: [SmokeTests]
