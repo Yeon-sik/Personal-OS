@@ -1,0 +1,42 @@
+name: Native platforms
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'feat/multiplatform-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 55
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      VITE_SUPABASE_URL: ' '
+      VITE_SUPABASE_ANON_KEY: ' '
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim,x86_64-apple-ios,aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Prepare Xcode project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          npm run setup:ios -- --ci
+      - name: Build and launch on an iPhone simulator
+        run: bash scripts/ios-simulator-smoke.sh

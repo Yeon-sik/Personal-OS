@@ -126,8 +126,8 @@ impl GitHubCredentialStore {
         Self
     }
 
-    fn entry(&self) -> Result<keyring::Entry, GitHubError> {
-        keyring::Entry::new(CREDENTIAL_SERVICE, CREDENTIAL_USERNAME).map_err(|_| {
+    fn entry(&self) -> Result<crate::credentials::Entry, GitHubError> {
+        crate::credentials::entry(CREDENTIAL_SERVICE, CREDENTIAL_USERNAME).map_err(|_| {
             GitHubError::new(
                 GitHubErrorCode::CredentialStore,
                 "OS Credential Store를 사용할 수 없습니다.",
@@ -138,7 +138,7 @@ impl GitHubCredentialStore {
     fn get(&self) -> Result<Option<StoredGitHubCredential>, GitHubError> {
         let value = match self.entry()?.get_password() {
             Ok(value) => value,
-            Err(keyring::Error::NoEntry) => return Ok(None),
+            Err(crate::credentials::Error::NoEntry) => return Ok(None),
             Err(_) => {
                 return Err(GitHubError::new(
                     GitHubErrorCode::CredentialStore,
@@ -188,7 +188,7 @@ impl GitHubCredentialStore {
 
     fn delete(&self) -> Result<(), GitHubError> {
         match self.entry()?.delete_credential() {
-            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Ok(()) | Err(crate::credentials::Error::NoEntry) => Ok(()),
             Err(_) => Err(GitHubError::new(
                 GitHubErrorCode::CredentialStore,
                 "OS Credential Store에서 GitHub 연결 정보를 삭제하지 못했습니다.",
