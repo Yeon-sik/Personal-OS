@@ -23,8 +23,9 @@ def verify(container):
         raise ValueError("Expected both records to be active")
     if not note["deviceId"] or note["deviceId"] != task["deviceId"]:
         raise ValueError("The device ID changed across application restarts")
-    print(f"Verified native checkpoint revision {checkpoint['revision']}, both records and a stable device ID.")
+    # The shell compares this identity before and after an in-place reinstall.
+    return {"note": note["id"], "task": task["id"], "device": note["deviceId"]}
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]))
+    print(json.dumps(verify(Path(sys.argv[1])), sort_keys=True))

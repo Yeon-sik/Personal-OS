@@ -50,7 +50,8 @@ function evaluate(expression) {
   });
 }
 async function inspectRecords() {
-  const saved = await evaluate('window.__TAURI_INTERNALS__.invoke("load_local_snapshot")');
+  // On a legacy installation the first native checkpoint is written after the home shell mounts.
+  const saved = await until(() => evaluate('window.__TAURI_INTERNALS__.invoke("load_local_snapshot")'), "Native checkpoint was never created");
   assert.equal(saved?.version, 2, "missing native checkpoint");
   assert.ok(Number.isSafeInteger(saved.revision) && saved.revision > 0);
   const data = saved.snapshot;

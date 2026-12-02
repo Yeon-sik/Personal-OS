@@ -2,7 +2,7 @@
 
 Personal OS는 Tauri v2, React, TypeScript, Vite, Tailwind CSS와 Supabase로 구성한 로컬 우선 개인 기록 앱입니다. 메모·할 일·운동·식사·체중과 프로젝트·워크스트림 기록을 로컬 snapshot에 저장합니다. Supabase 설정 없이도 로컬에서 사용할 수 있고, 설정과 로그인이 완료되면 지원하는 기록을 같은 계정의 기기 사이에서 동기화합니다.
 
-이 문서의 기능 설명은 공개 `main@e291af7` (2026-09-24)의 소스와 문서를 기준으로 합니다. 파일 존재나 로컬 빌드가 실제 Windows 설치 환경, 실제 Supabase 프로젝트, 다중 기기 또는 배포 상태를 증명하지는 않습니다. 현재 구조 결정과 검증 경계는 [현재 아키텍처 ADR](docs/adr/2026-08-01-current-architecture.md), 배포 전 확인 사항은 [릴리스 준비 문서](docs/RELEASE_READINESS.md)를 확인하세요.
+Windows·Android·iOS 앱은 같은 React 화면과 기록·동기화 코드를 사용합니다. 처음 실행할 때는 [개발과 검증](#개발과-검증)의 대상별 명령을 사용하세요. 설치·배포 전 확인 항목은 [릴리스 준비 문서](docs/RELEASE_READINESS.md)에 있습니다.
 
 ## 현재 기능
 
@@ -39,16 +39,18 @@ Personal OS는 Tauri v2, React, TypeScript, Vite, Tailwind CSS와 Supabase로 �
 
 데스크톱 코드는 저장소에 구현되어 있지만 tray, 전역 단축키, 자동 실행, close-to-hide는 설치된 Windows 바이너리에서 별도 수동 smoke가 필요합니다.
 
+모바일에서는 앱 안의 빠른 입력으로 메모와 할 일을 저장합니다. iOS에서는 홈 화면의 앱 아이콘을 길게 눌러 빠른 입력을 열 수 있습니다.
+
 ### 프로젝트·워크스트림·지식 문서
 
 - 프로젝트, 마일스톤, 작업, 아이디어, 이력과 여러 프로젝트를 묶는 워크스트림을 기록합니다.
 - Project Workspace는 이 기록을 편집하고 GitHub 저장소 정보를 읽기 전용으로 연결합니다.
-- Knowledge Vault는 사용자가 선택한 로컬 폴더에 프로젝트·워크스트림·지식 문서의 Markdown projection을 맞춥니다. 파일시스템 동작은 Tauri 환경에서 확인해야 합니다.
-- 설정에서 여는 별도 Supabase DB Editor는 온라인 연결과 PAT를 사용해 접근 가능한 프로젝트·테이블을 조회하고, 기본 키로 지정한 한 행의 변경된 열을 갱신하도록 구현되어 있습니다. 로컬 기록 동기화와 별도 흐름이며 실제 원격 권한은 별도 검증 대상입니다.
+- Windows와 iOS에서 Knowledge Vault는 선택한 폴더에 프로젝트·워크스트림·지식 문서를 Markdown으로 저장합니다. iOS에서는 시스템 파일 선택기를 사용합니다.
+- Windows와 iOS 설정에서 여는 별도 Supabase DB Editor는 온라인 연결과 PAT를 사용해 접근 가능한 프로젝트·테이블을 조회하고, 기본 키로 지정한 한 행의 변경된 열을 갱신합니다. 로컬 기록 동기화와 별도 흐름이며 원격 권한은 해당 프로젝트에서 확인합니다.
 
 ## 기술 스택
 
-- Desktop runtime: Tauri v2, Rust
+- Windows·Android·iOS 런타임은 Tauri v2와 Rust를 사용합니다.
 - UI: React 18, TypeScript, Vite
 - Styling: Tailwind CSS, lucide-react
 - 네이티브 앱은 앱 전용 디렉터리의 `snapshot-v2.json`에 기록과 전송 대기열을 함께 저장합니다. 웹 미리보기는 `localStorage`를 사용합니다.
@@ -118,19 +120,15 @@ src/
     quick-capture/
     records/
     tasks/
-  lib/
-    auth/
-    config/
-    desktop/
-    device/
-    platform/
   types/
 packages/
   domain/src/       # 메모·할 일 타입, 일정 규칙, 감사 필드
   data/src/         # 스냅샷 형식, 로컬 저장, Supabase 동기화
+  platform/src/     # 네이티브 저장·기기 식별·앱 복귀·알림
 src-tauri/
   capabilities/
   src/lib.rs
+  plugins/          # iOS 시스템 연동
 supabase/
   migrations/
   schema.sql

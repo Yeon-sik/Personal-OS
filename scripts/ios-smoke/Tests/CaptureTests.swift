@@ -84,4 +84,23 @@ final class CaptureTests: XCTestCase {
         XCTAssertTrue(note.waitForExistence(timeout: 10), app.debugDescription)
         app.terminate()
     }
+
+    func testVaultCanOpenAndCancelNativeFolderPicker() {
+        continueAfterFailure = false
+        app.launch()
+        let settings = app.buttons["설정"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 35), app.debugDescription)
+        settings.tap()
+        let choose = app.buttons["폴더 선택"].firstMatch
+        revealInSettings(choose)
+        choose.tap()
+        // UIDocumentPickerViewController runs in the simulator's system language.
+        let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "취소"])).firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15), app.debugDescription)
+        cancel.tap()
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: cancel)
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 10), .completed, app.debugDescription)
+        XCTAssertTrue(choose.isEnabled, app.debugDescription)
+        app.terminate()
+    }
 }

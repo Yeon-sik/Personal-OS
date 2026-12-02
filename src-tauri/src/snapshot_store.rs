@@ -50,6 +50,11 @@ fn save_checkpoint(
         .write(true)
         .open(directory.join("snapshot.lock"))
         .map_err(|e| e.to_string())?;
+    // std::fs::File::lock returns Unsupported on Android.
+    #[cfg(unix)]
+    rustix::fs::flock(&lock, rustix::fs::FlockOperation::LockExclusive)
+        .map_err(|e| e.to_string())?;
+    #[cfg(windows)]
     lock.lock().map_err(|e| e.to_string())?;
     let current = read_checkpoint(directory)?;
     let revision = current.as_ref().map_or(0, |c| c.revision);

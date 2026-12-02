@@ -40,4 +40,18 @@ xcodebuild test -project "$suite/PersonalOSSmoke.xcodeproj" -scheme PersonalOSSm
     xcrun xcresulttool get test-results tests --path "$suite/result.xcresult" || true
     exit 1
   }
-python3 scripts/ios-smoke/verify-storage.py "$(xcrun simctl get_app_container "$device" com.yeonsik.note data)"
+verify_records() {
+  local container
+  container=$(xcrun simctl get_app_container "$device" com.yeonsik.note data)
+  python3 scripts/ios-smoke/verify-storage.py "$container"
+}
+before_reinstall=$(verify_records)
+xcrun simctl install "$device" "$app"
+xcrun simctl launch "$device" com.yeonsik.note
+xcrun simctl terminate "$device" com.yeonsik.note
+after_reinstall=$(verify_records)
+if [[ "$before_reinstall" != "$after_reinstall" ]]; then
+  echo "Record or device identity changed across the in-place reinstall." >&2
+  exit 1
+fi
+echo "Verified the native memo, task and device identity after termination and an in-place reinstall."
