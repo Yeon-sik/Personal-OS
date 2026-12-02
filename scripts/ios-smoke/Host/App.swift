@@ -2,7 +2,6 @@ import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         if Bundle.main.bundleIdentifier == "com.yeonsik.smokehost" {
             let files = FileManager.default
@@ -16,9 +15,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 fatalError("Could not prepare the simulator Files fixture: \(error)")
             }
         }
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = UIViewController()
-        window?.makeKeyAndVisible()
         return true
+    }
+}
+
+final class FixtureSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        self.window = window
+        window.makeKeyAndVisible()
     }
 }

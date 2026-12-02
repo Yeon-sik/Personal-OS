@@ -14,6 +14,12 @@ targets:
       path: Generated/SmokeHost-Info.plist
       properties:
         CFBundleDisplayName: Personal OS Fixtures
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Fixture
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).FixtureSceneDelegate
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
     settings:
@@ -28,12 +34,14 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.yeonsik.smoketests
       TEST_TARGET_NAME: SmokeHost
+      IPHONEOS_DEPLOYMENT_TARGET: "27.0"
   ProductWebHost:
     type: application
     platform: iOS
     sources: [Host]
     settings:
       PRODUCT_NAME: $(PARITY_PRODUCT_NAME)
+      ENABLE_DEBUG_DYLIB: NO
       PRODUCT_BUNDLE_IDENTIFIER: com.yeonsik.note
   ProductWebTests:
     type: bundle.unit-test
