@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Give SwiftPM the iOS destination used by Tauri's swift-rs 1.0.7 linker."""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+swift = subprocess.check_output(["/usr/bin/xcrun", "--find", "swift"], text=True).strip()
+args = sys.argv[1:]
+if not (args[:1] == ["build"] and "--build-path" in args and "--arch" in args and "-target" in args):
+    os.execv(swift, [swift, *args])
+
+scratch = Path(args[args.index("--build-path") + 1])
+arch = args[args.index("--arch") + 1]
+config = args[args.index("-c") + 1]
+triple = args[args.index("-target") + 2]
+if "swift-rs" not in scratch.parts or "-apple-ios" not in triple:
+    os.execv(swift, [swift, *args])
+
+sdk = args[args.index("--sdk") + 1]
+build = [swift, "build", "--build-system", "native", "--triple", triple, "--sdk", sdk,
+         "-c", config, "--scratch-path", str(scratch)]
+subprocess.run(build, check=True)
+products = Path(subprocess.check_output([*build, "--show-bin-path"], text=True).strip())
+expected = scratch / f"{arch}-apple-macosx" / config
+expected.mkdir(parents=True, exist_ok=True)
+library = f"lib{scratch.name}.a"
+if (expected / library).resolve() != (products / library).resolve():
+    (expected / library).unlink(missing_ok=True)
+    (expected / library).symlink_to((products / library).resolve(strict=True))
