@@ -75,4 +75,3 @@ export function getVisibleNotes(notes: Note[]): Note[] {
     .filter((note) => note.deletedAt === null)
     .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt));
 }
-
