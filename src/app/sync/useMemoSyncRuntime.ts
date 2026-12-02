@@ -209,40 +209,34 @@ export function useMemoSyncRuntime(
     let isMounted = true;
 
     async function hydrate() {
-      const currentDevice = await getOrCreateDevice();
-      if (!isMounted) return;
       setIsHydrating(true);
+      let currentDevice: Device;
+      let storedSnapshot: LocalDataSnapshot;
+      try {
+        currentDevice = await getOrCreateDevice();
+        if (!isMounted) return;
+        storedSnapshot = hydratedStorageRef.current === storage ? snapshotRef.current : await storage.load();
+        if (!isMounted) return;
+        hydratedStorageRef.current = storage;
+      } catch (caughtError) {
+        if (isMounted) {
+          const message = caughtError instanceof Error ? caughtError.message : "저장된 로컬 데이터를 읽지 못했습니다.";
+          setLocalLoadFailed(true);
+          setIsReady(false);
+          setIsHydrating(false);
+          setDevice(null);
+          setActiveDevices([]);
+          setError(message);
+          setSaveState("error");
+        }
+        return;
+      }
 
       try {
-        // Restore the last local snapshot before auth or network work. This
-        // keeps the app useful offline and prevents a failed remote request
-        // from deciding whether local data is shown.
-        let storedSnapshot: LocalDataSnapshot;
-        try {
-          storedSnapshot = hydratedStorageRef.current === storage ? snapshotRef.current : await storage.load();
-          hydratedStorageRef.current = storage;
-        } catch (caughtError) {
-          if (isMounted) {
-            const message =
-              caughtError instanceof Error
-                ? caughtError.message
-                : "저장된 로컬 데이터를 읽지 못했습니다.";
-            setLocalLoadFailed(true);
-            setIsHydrating(false);
-            setDevice(currentDevice);
-            setError(message);
-            setSaveState("error");
-          }
-          return;
-        }
-
         const localSnapshot = initializeSyncState({
           ...storedSnapshot,
           devices: upsertDevice(storedSnapshot.devices, currentDevice),
         }, null, currentDevice.id);
-        if (!isMounted) {
-          return;
-        }
         setLocalLoadFailed(false);
         replaceSnapshot(localSnapshot);
         setDevice(currentDevice);

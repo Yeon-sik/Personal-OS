@@ -30,23 +30,13 @@ function readStoredDevice(): Device | null {
     return null;
   }
 
-  const rawValue = window.localStorage.getItem(DEVICE_KEY);
-
-  if (!rawValue) {
-    return null;
-  }
-
   try {
-    const parsed = JSON.parse(rawValue) as StoredDevice;
-
-    if (isDevice(parsed)) {
-      return parsed;
-    }
+    const rawValue = window.localStorage.getItem(DEVICE_KEY);
+    const parsed: StoredDevice | null = rawValue ? JSON.parse(rawValue) : null;
+    return isDevice(parsed) ? parsed : null;
   } catch {
     return null;
   }
-
-  return null;
 }
 
 async function readPersistedDevice(): Promise<Device | null> {
@@ -71,14 +61,19 @@ function saveDeviceToLocalStorage(device: Device): void {
 
 // Tauri에서는 WebView 저장소보다 안정적인 앱 설정 디렉터리에 기기 식별자를 보관한다.
 async function saveDevice(device: Device): Promise<void> {
-  saveDeviceToLocalStorage(device);
-
+  let persisted = false;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
-
     await invoke("save_persisted_device", { device });
+    persisted = true;
   } catch {
-    // Browser/dev fallback keeps using localStorage.
+    // Browser/dev installations persist their device in localStorage.
+  }
+
+  try {
+    saveDeviceToLocalStorage(device);
+  } catch (error) {
+    if (!persisted) throw error;
   }
 }
 

@@ -360,6 +360,28 @@ afterEach(async () => {
 });
 
 describe("useLocalSyncMemo", () => {
+  it("reports a device storage failure and blocks writes and sync", async () => {
+    vi.mocked(getOrCreateDevice).mockRejectedValueOnce(new Error("device storage unavailable"));
+    const storage: StorageAdapter = {
+      load: vi.fn(async () => createEmptySnapshot()),
+      save: vi.fn(async () => undefined),
+    };
+    const syncClient = new FakeSyncClient();
+
+    const result = await renderHook(storage, syncClient);
+    expect(result.isReady).toBe(false);
+    expect(result.saveState).toBe("error");
+    expect(result.error).toBe("device storage unavailable");
+    await act(async () => {
+      result.addNote();
+      await result.manualSync();
+    });
+    expect(currentHook.notes).toHaveLength(0);
+    expect(syncClient.trace).toEqual([]);
+    expect(storage.load).not.toHaveBeenCalled();
+    expect(storage.save).not.toHaveBeenCalled();
+  });
+
   it("does not overwrite data when the local snapshot cannot be loaded", async () => {
     const storage: StorageAdapter = {
       load: vi.fn(async () => {

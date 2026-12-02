@@ -1,11 +1,25 @@
 import { localStorageAdapter, normalizeSnapshot, STORAGE_KEY, type LocalDataSnapshot, type StorageAdapter } from "@personal-os/data/storage";
 import { isTauriRuntime } from "./capabilities";
 
-interface Checkpoint { version: 2; revision: number; snapshot: LocalDataSnapshot }
+interface Checkpoint {
+  version: 2;
+  revision: number;
+  snapshot: LocalDataSnapshot;
+}
 
-async function readNative() {
+async function invokeSnapshot<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<Checkpoint | null>("load_local_snapshot");
+  try {
+    return await invoke<T>(command, args);
+  } catch (error) {
+    // Tauri rejects Rust Result::Err(String) with a string. The UI reads Error.message.
+    if (typeof error === "string") throw new Error(error);
+    throw error;
+  }
+}
+
+function readNative() {
+  return invokeSnapshot<Checkpoint | null>("load_local_snapshot");
 }
 
 function mirror(snapshot: LocalDataSnapshot) {
@@ -41,8 +55,7 @@ export class NativeSnapshotStorage implements StorageAdapter {
 
   async save(snapshot: LocalDataSnapshot): Promise<void> {
     if (this.revision === undefined) throw new Error("저장된 기록을 먼저 불러와 주세요.");
-    const { invoke } = await import("@tauri-apps/api/core");
-    this.revision = await invoke<number>("save_local_snapshot", { expectedRevision: this.revision, snapshot });
+    this.revision = await invokeSnapshot<number>("save_local_snapshot", { expectedRevision: this.revision, snapshot });
     mirror(snapshot);
   }
 }
