@@ -81,7 +81,7 @@ final class PersonalMobile: Plugin, UIDocumentPickerDelegate, UNUserNotification
 
     @objc func pickVault(_ invoke: Invoke) {
         DispatchQueue.main.async {
-            guard let host = self.manager.viewController, host.presentedViewController == nil, self.picking == nil else {
+            guard let host = self.mainWebview?.window?.rootViewController, host.presentedViewController == nil, self.picking == nil else {
                 invoke.reject("열려 있는 선택 창을 먼저 닫아 주세요."); return
             }
             self.picking = invoke
@@ -134,7 +134,7 @@ final class PersonalMobile: Plugin, UIDocumentPickerDelegate, UNUserNotification
     private func share(_ url: URL, temporaryDirectory: URL? = nil, invoke: Invoke) {
         DispatchQueue.main.async {
             let cleanup = { if let directory = temporaryDirectory { try? FileManager.default.removeItem(at: directory) } }
-            guard let host = self.manager.viewController, host.presentedViewController == nil else {
+            guard let host = self.mainWebview?.window?.rootViewController, host.presentedViewController == nil else {
                 cleanup(); invoke.reject("다른 창을 닫은 후 다시 시도해 주세요."); return
             }
             let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)

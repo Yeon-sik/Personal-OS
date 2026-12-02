@@ -3,22 +3,27 @@ import XCTest
 final class CaptureTests: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "com.yeonsik.note")
 
-    // WKWebView exposes controls outside the nested Settings scroll panel to XCTest.
-    // Scroll that panel until the target is physically above the bottom navigation.
+    // WKWebView exposes clipped controls as hittable. The Settings panel also
+    // has padding below its scroll area, above the floating button and tab bar.
     func revealInSettings(_ element: XCUIElement) {
         XCTAssertTrue(element.waitForExistence(timeout: 12), app.debugDescription)
         let bounds = app.frame
-        let top = bounds.minY + bounds.height * 0.18
-        let bottom = bounds.minY + bounds.height * 0.8
+        let top = bounds.minY + bounds.height * 0.36
+        let bottom = bounds.minY + bounds.height * 0.60
         for _ in 0..<12 {
             let y = element.frame.midY
             if (top...bottom).contains(y) && element.isHittable { return }
             let movingDown = y > bottom
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: movingDown ? 0.72 : 0.36))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: movingDown ? 0.36 : 0.72))
-            start.press(forDuration: 0.1, thenDragTo: end)
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: movingDown ? 0.65 : 0.45))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.50, dy: movingDown ? 0.45 : 0.65))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
         }
         XCTFail("Settings control is outside the visible panel: \(element). \(app.debugDescription)")
+    }
+
+    func tapInSettings(_ element: XCUIElement) {
+        revealInSettings(element)
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     func capture(memo: Bool, text: String) {
@@ -47,20 +52,21 @@ final class CaptureTests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 35), app.debugDescription)
         settings.tap()
         let open = app.buttons["Supabase 데이터 편집기 열기"].firstMatch
-        revealInSettings(open)
-        open.tap()
-        let field = app.secureTextFields["Supabase PAT"].firstMatch
+        tapInSettings(open)
+        let field = app.secureTextFields.matching(NSPredicate(format: "label == %@ OR placeholderValue == %@",
+            "Supabase PAT", "Supabase PAT 입력")).firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
         field.tap()
         field.typeText("local-smoke-only")
+        let done = app.toolbars.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "완료"])).firstMatch
+        if done.exists && done.isHittable { done.tap() }
         app.buttons["저장"].firstMatch.tap()
         let saved = app.staticTexts["저장됨"].firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 12), app.debugDescription)
         let close = app.buttons["편집기 닫기"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 10), app.debugDescription)
         close.tap()
-        revealInSettings(open)
-        open.tap()
+        tapInSettings(open)
         XCTAssertTrue(saved.waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["삭제"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["PAT 필요"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
@@ -92,8 +98,7 @@ final class CaptureTests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 35), app.debugDescription)
         settings.tap()
         let choose = app.buttons["폴더 선택"].firstMatch
-        revealInSettings(choose)
-        choose.tap()
+        tapInSettings(choose)
         // UIDocumentPickerViewController runs in the simulator's system language.
         let cancel = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "취소"])).firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: 15), app.debugDescription)
