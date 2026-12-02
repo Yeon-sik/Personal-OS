@@ -4,10 +4,12 @@ set -euo pipefail
 pair=$(xcrun simctl list devices available -j | python3 -c '
 import json,sys
 runtimes=json.load(sys.stdin)["devices"]
-phones=[(r,d["deviceTypeIdentifier"]) for r,devices in runtimes.items() if ".iOS-" in r for d in devices if "iPhone" in d["name"] and d["isAvailable"]]
-if not phones: sys.exit("No iPhone simulator is available")
-print(*phones[-1])')
+phones=[(r,d) for r,devices in runtimes.items() if ".iOS-27-" in r for d in devices if "iPhone" in d["name"] and d["isAvailable"]]
+if not phones: sys.exit("An installed iOS 27 iPhone simulator is required")
+runtime,device=max(phones,key=lambda p:(p[1]["name"]=="iPhone 17 Pro", tuple(map(int,p[0].split(".iOS-")[1].split("-"))), p[1]["name"]))
+print(runtime,device["deviceTypeIdentifier"])')
 read -r runtime model <<< "$pair"
+echo "Testing on $runtime with $model"
 device=$(xcrun simctl create "Personal OS smoke $$" "$model" "$runtime")
 cleanup() { xcrun simctl shutdown "$device" >/dev/null 2>&1 || true; xcrun simctl delete "$device"; }
 trap cleanup EXIT
@@ -23,7 +25,7 @@ for root in roots:
     for path in sorted(root.glob("**/*.xcarchive/Products/Applications/*.app/Info.plist"), key=lambda p: p.stat().st_mtime, reverse=True):
         with path.open("rb") as file:
             info=plistlib.load(file)
-        if info.get("CFBundleIdentifier")=="com.yeonsik.note" and "iPhoneSimulator" in info.get("CFBundleSupportedPlatforms", []):
+        if info.get("CFBundleIdentifier")=="com.yeonsik.note" and "iPhoneSimulator" in info.get("CFBundleSupportedPlatforms", []) and info.get("DTSDKName", "").startswith("iphonesimulator27."):
             print(path.parent.resolve())
             sys.exit(0)
 sys.exit("Simulator app missing from the Xcode build")

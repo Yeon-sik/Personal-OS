@@ -82,7 +82,7 @@ jobs:
           arch: x86_64
           script: bash scripts/android-smoke.sh
   ios:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 55
     env:
       CARGO_PROFILE_DEV_DEBUG: '0'
@@ -104,6 +104,8 @@ jobs:
       - run: npm ci
       - name: Prepare Xcode project
         run: |
+          xcodebuild -version
+          [[ "$(xcrun --sdk iphonesimulator --show-sdk-version)" == 27.* ]]
           command -v xcodegen || brew install xcodegen
           npm run setup:ios -- --ci
       - name: Build and launch on an iPhone simulator
