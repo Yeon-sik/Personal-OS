@@ -26,6 +26,14 @@ final class CaptureTests: XCTestCase {
         element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
+    func closeEditor(_ close: XCUIElement) {
+        close.tap()
+        let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !close.exists || !close.isHittable
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 10), .completed, app.debugDescription)
+    }
+
     func capture(memo: Bool, text: String) {
         let open = app.buttons["빠른 입력 열기"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 50), app.debugDescription)
@@ -65,12 +73,19 @@ final class CaptureTests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 12), app.debugDescription)
         let close = app.buttons["편집기 닫기"].firstMatch
         XCTAssertTrue(close.waitForExistence(timeout: 10), app.debugDescription)
-        close.tap()
+        closeEditor(close)
+        tapInSettings(open)
+        XCTAssertTrue(saved.waitForExistence(timeout: 20), app.debugDescription)
+
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(settings.waitForExistence(timeout: 35), app.debugDescription)
+        settings.tap()
         tapInSettings(open)
         XCTAssertTrue(saved.waitForExistence(timeout: 20), app.debugDescription)
         app.buttons["삭제"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["PAT 필요"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
-        close.tap()
+        closeEditor(close)
         XCTAssertTrue(open.waitForExistence(timeout: 12), app.debugDescription)
         app.terminate()
     }
