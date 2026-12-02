@@ -6,6 +6,19 @@ mod deadline_alarm;
 mod github;
 mod knowledge_vault;
 mod project_workspace;
+mod snapshot_store;
+
+fn profile_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    // A host that selects an isolated WebView2 profile gets isolated native data too.
+    #[cfg(target_os = "windows")]
+    if let Some(path) = env::var_os("WEBVIEW2_USER_DATA_FOLDER")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+    {
+        return Ok(path.join("personal-os"));
+    }
+    app.path().app_config_dir().map_err(|e| e.to_string())
+}
 
 #[cfg(desktop)]
 use tauri::{
@@ -115,7 +128,7 @@ fn runtime_env_candidates(app: &AppHandle) -> Vec<PathBuf> {
         }
     }
 
-    if let Ok(config_dir) = app.path().app_config_dir() {
+    if let Ok(config_dir) = profile_dir(app) {
         candidates.push(config_dir.join(".env"));
         candidates.push(config_dir.join("yeonsik-note.env"));
     }
@@ -168,8 +181,7 @@ fn load_runtime_config(app: AppHandle) -> RuntimeConfig {
 }
 
 fn persisted_device_path(app: &AppHandle) -> Result<PathBuf, String> {
-    app.path()
-        .app_config_dir()
+    profile_dir(app)
         .map(|config_dir| config_dir.join("device.json"))
         .map_err(|error| format!("App config directory is unavailable: {error}"))
 }
@@ -412,6 +424,8 @@ pub fn run() {
         .manage(github::GitHubState::default())
         .invoke_handler(tauri::generate_handler![
             load_runtime_config,
+            snapshot_store::load_local_snapshot,
+            snapshot_store::save_local_snapshot,
             deadline_alarm::deadline_exact_alarm_status,
             deadline_alarm::deadline_open_exact_alarm_settings,
             load_persisted_device,

@@ -51,7 +51,7 @@ Personal OS는 Tauri v2, React, TypeScript, Vite, Tailwind CSS와 Supabase로 �
 - Desktop runtime: Tauri v2, Rust
 - UI: React 18, TypeScript, Vite
 - Styling: Tailwind CSS, lucide-react
-- Local persistence: browser `localStorage`를 구현한 `StorageAdapter`
+- 네이티브 앱은 앱 전용 디렉터리의 `snapshot-v2.json`에 기록과 전송 대기열을 함께 저장합니다. 웹 미리보기는 `localStorage`를 사용합니다.
 - Remote sync: Supabase Auth, Postgres, Realtime
 - Test: Vitest, react-test-renderer
 - Windows bundle: NSIS
@@ -160,7 +160,7 @@ LocalDataSnapshot
 ## 저장과 동기화 순서
 
 1. runtime 설정과 로컬 device 정보를 읽습니다.
-2. `localStorage` snapshot을 먼저 불러와 화면 상태를 복원합니다. 읽기에 실패하면 원격 작업으로 진행하지 않고 오류를 표시합니다.
+2. 로컬 스냅샷을 먼저 읽어 화면을 복원합니다. 네이티브 앱은 첫 업데이트에서 기존 WebView 스냅샷을 가져옵니다. 이후에는 파일을 디스크에 반영한 뒤 저장 완료를 표시합니다. 읽기 실패 시 오류를 표시합니다.
 3. 그 다음 선택된 sync client에서 Auth 상태를 확인합니다.
 4. Supabase가 설정되지 않았으면 local-only client를 사용합니다. 설정되어도 인증되지 않았으면 원격 작업을 중단하고 로컬 snapshot을 유지합니다.
 5. 인증된 경우 원격 snapshot을 pull하고 로컬 snapshot과 병합합니다.

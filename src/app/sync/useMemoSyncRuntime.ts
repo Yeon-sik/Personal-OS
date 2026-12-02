@@ -17,7 +17,8 @@ import {
   setAutostartEnabled as setDesktopAutostartEnabled,
 } from "@personal-os/platform/desktop/autostart";
 import { getOrCreateDevice, upsertDevice } from "@personal-os/platform/device";
-import { localStorageAdapter, type StorageAdapter } from "@personal-os/data/storage";
+import type { StorageAdapter } from "@personal-os/data/storage";
+import { deviceStorage } from "@personal-os/platform/storage";
 import {
   createSyncQueue,
   initializeSyncState,
@@ -79,7 +80,7 @@ export interface MemoSyncRuntime
 }
 
 export function useMemoSyncRuntime(
-  storage: StorageAdapter = localStorageAdapter,
+  storage: StorageAdapter = deviceStorage(),
   injectedSyncClient?: SyncClient,
   injectedUserId?: string,
 ): MemoSyncRuntime {

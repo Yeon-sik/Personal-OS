@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   windows:
-    runs-on: windows-latest
+    # Server 2025 runners can fail to start WebView2's DevTools endpoint (actions/runner-images#14738).
+    runs-on: windows-2022
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4

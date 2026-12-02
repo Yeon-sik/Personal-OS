@@ -15,14 +15,15 @@ import {
   getVisibleProjects,
   getVisibleWorkstreams,
 } from "../features/dev-control/devControlService";
-import { localStorageAdapter, type StorageAdapter } from "@personal-os/data/storage";
+import type { StorageAdapter } from "@personal-os/data/storage";
+import { deviceStorage } from "@personal-os/platform/storage";
 import type { SyncClient } from "@personal-os/data/sync";
 import { useMemoSyncRuntime } from "./sync/useMemoSyncRuntime";
 
 // Public facade used by App. Runtime orchestration and domain mutations live in
 // focused hooks, while this function keeps the existing return contract intact.
 export function useLocalSyncMemo(
-  storage: StorageAdapter = localStorageAdapter,
+  storage: StorageAdapter = deviceStorage(),
   injectedSyncClient?: SyncClient,
   injectedUserId?: string,
 ) {

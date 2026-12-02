@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 use tauri_plugin_opener::OpenerExt;
 
 const CONFIG_FILE_NAME: &str = "knowledge-vault.json";
@@ -35,8 +35,7 @@ pub struct UpdateKnowledgeDocumentRequest {
 }
 
 fn config_path(app: &AppHandle) -> Result<PathBuf, String> {
-    app.path()
-        .app_config_dir()
+    crate::profile_dir(app)
         .map(|directory| directory.join(CONFIG_FILE_NAME))
         .map_err(|error| format!("Knowledge Vault config directory is unavailable: {error}"))
 }

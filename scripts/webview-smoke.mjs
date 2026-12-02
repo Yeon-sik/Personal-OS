@@ -1,23 +1,32 @@
 import assert from "node:assert/strict";
+import { readFile, writeFile } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
 
-const [port, step] = process.argv.slice(2);
-if (!["memo", "task", "verify"].includes(step)) throw Error("Expected memo, task or verify");
-const deadline = Date.now() + 60000;
+const [port, step, evidencePath] = process.argv.slice(2);
+if (!["memo", "task", "verify", "reopen"].includes(step) || !evidencePath) {
+  throw Error("Expected port, memo/task/verify/reopen, and a test evidence path");
+}
 async function until(check, description) {
+  const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
     const value = await check();
     if (value) return value;
     await pause(100);
   }
-  throw Error(description);
+  throw Error(typeof description === "function" ? description() : description);
 }
+let targetStatus = "";
 const target = await until(async () => {
   try {
-    const pages = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
+    const response = await fetch("http://127.0.0.1:" + port + "/json/list", { signal: AbortSignal.timeout(2000) });
+    const pages = await response.json();
+    targetStatus = JSON.stringify(pages.map(({ type, url }) => ({ type, url })));
     return pages.find(page => page.type === "page" && /tauri\.localhost|tauri:\/\/localhost/.test(page.url));
-  } catch { return null; }
-}, "Application WebView did not start");
+  } catch (error) {
+    targetStatus = error.cause?.code ?? error.message;
+    return null;
+  }
+}, () => "Application WebView did not start. CDP: " + targetStatus);
 const socket = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((resolve, reject) => {
   socket.addEventListener("open", resolve, { once: true });
@@ -40,17 +49,51 @@ function evaluate(expression) {
     socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, returnByValue: true, awaitPromise: true } }));
   });
 }
+async function inspectRecords() {
+  const saved = await evaluate('window.__TAURI_INTERNALS__.invoke("load_local_snapshot")');
+  assert.equal(saved?.version, 2, "missing native checkpoint");
+  assert.ok(Number.isSafeInteger(saved.revision) && saved.revision > 0);
+  const data = saved.snapshot;
+  const notes = data.notes.filter(n => (n.title + n.content).includes("Local smoke memo") && !n.deletedAt);
+  const tasks = data.tasks.filter(t => t.text === "Local smoke task" && !t.deletedAt);
+  assert.equal(notes.length, 1, "persisted memo count");
+  assert.equal(tasks.length, 1, "persisted task count");
+  const [note] = notes;
+  const [task] = tasks;
+  const device = await evaluate('window.__TAURI_INTERNALS__.invoke("load_persisted_device")');
+  assert.ok(device?.id && note.id && task.id);
+  assert.notEqual(note.id, task.id);
+  assert.equal(note.deviceId, device.id);
+  assert.equal(task.deviceId, device.id);
+  function queueRevision(collection, id) {
+    const pending = data.syncState.pending.filter(row => row.collection === collection && row.id === id);
+    assert.equal(pending.length, 1, "missing or duplicate offline revision for " + collection);
+    assert.ok(Number.isSafeInteger(pending[0].revision) && pending[0].revision > 0);
+    return pending[0].revision;
+  }
+  return { deviceId: device.id, noteId: note.id, taskId: task.id,
+    noteRevision: queueRevision("notes", note.id), taskRevision: queueRevision("tasks", task.id) };
+}
+
+async function clickNavigation(label, button) {
+  const selector = JSON.stringify('[aria-label="' + label + '"] button');
+  await until(() => evaluate('(() => { const button = [...document.querySelectorAll(' + selector +
+    ')].find(node => node.textContent.trim() === ' + JSON.stringify(button) +
+    '); if (!button) return false; button.click(); return true; })()'), "Missing navigation button: " + button);
+}
+
 try {
   await until(() => evaluate('Boolean(document.querySelector("[aria-label=\'빠른 입력 열기\']"))'), "Missing home screen");
-  if (step === "verify") {
-    const data = await evaluate('JSON.parse(localStorage.getItem("localsyncmemo:snapshot:v2")).snapshot');
-    const notes = data.notes.filter(n => (n.title + n.content).includes("Local smoke memo"));
-    const tasks = data.tasks.filter(t => t.text === "Local smoke task");
-    assert.equal(notes.length, 1);
-    assert.equal(tasks.length, 1);
-    assert.ok(notes[0].id && tasks[0].id && notes[0].deviceId);
-    assert.equal(notes[0].deviceId, tasks[0].deviceId);
-    console.log("Verified the same local note, task and device after cold starts.");
+  if (step === "verify" || step === "reopen") {
+    const records = await inspectRecords();
+    if (step === "verify") await writeFile(evidencePath, JSON.stringify(records));
+    else assert.deepEqual(records, JSON.parse(await readFile(evidencePath, "utf8")), "cold start changed record, device or queued revision");
+    await clickNavigation("주요 화면", "기록");
+    await clickNavigation("기록 분류", "메모");
+    await until(() => evaluate('document.querySelector("#records-memo")?.innerText.includes("Local smoke memo")'), "Memo missing from Records");
+    await clickNavigation("기록 분류", "할 일");
+    await until(() => evaluate('[...document.querySelectorAll("#records-tasks input")].some(el => el.value === "Local smoke task")'), "Task missing from Records");
+    console.log(step + ": verified native records, device identity, offline queue and Records screens.");
   } else {
     await evaluate('document.querySelector("[aria-label=\'빠른 입력 열기\']").click()');
     await until(() => evaluate('Boolean(document.querySelector("[aria-label=\'빠른 입력\'] textarea"))'), "Quick capture failed to open");
@@ -66,7 +109,7 @@ try {
     }, "Quick capture did not commit");
   }
 } catch (error) {
-  const ui = await evaluate('({target:window.__PERSONAL_OS_TARGET__,device:!!localStorage.getItem("localsyncmemo:device:v1"),stored:!!localStorage.getItem("localsyncmemo:snapshot:v2"),dialog:document.querySelector("[role=dialog]")?.innerText,alerts:[...document.querySelectorAll("[role=alert]")].map(e=>e.textContent)})');
-  console.error(ui);
+  const ui = await evaluate('({target:window.__PERSONAL_OS_TARGET__,dialog:document.querySelector("[role=dialog]")?.innerText,alerts:[...document.querySelectorAll("[role=alert]")].map(e=>e.textContent)})').catch(() => null);
+  if (ui) console.error(ui);
   throw error;
 } finally { socket.close(); }

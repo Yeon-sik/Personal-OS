@@ -16,6 +16,7 @@
     "@tauri-apps/plugin-notification": "2.3.3"
   },
   "exports": {
+    "./storage": "./src/storage.ts",
     "./capabilities": "./src/capabilities.ts",
     "./config": "./src/config.ts",
     "./device": "./src/device.ts",

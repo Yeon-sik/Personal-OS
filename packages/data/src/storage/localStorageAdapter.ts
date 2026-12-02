@@ -30,7 +30,7 @@ import { parseSyncState } from "../sync/syncState";
 import { normalizeActionFields } from "@personal-os/domain/actions";
 import { parseTaskPlanningFields } from "./taskPlanningFields";
 
-const STORAGE_KEY = "localsyncmemo:snapshot:v2";
+export const STORAGE_KEY = "localsyncmemo:snapshot:v2";
 const LEGACY_STORAGE_KEY = "localsyncmemo:snapshot:v1";
 
 interface StoredEnvelope {
@@ -605,7 +605,7 @@ function normalizeArray<T>(
   });
 }
 
-function normalizeSnapshot(value: unknown): LocalDataSnapshot {
+export function normalizeSnapshot(value: unknown): LocalDataSnapshot {
   if (!isRecord(value)) {
     return createEmptySnapshot();
   }

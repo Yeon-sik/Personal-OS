@@ -8,7 +8,6 @@ use std::{
     sync::Mutex,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
-use tauri::Manager;
 
 const GITHUB_API_BASE_URL: &str = "https://api.github.com";
 const GITHUB_OAUTH_BASE_URL: &str = "https://github.com";
@@ -1425,7 +1424,7 @@ fn github_env_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
             candidates.push(path);
         }
     }
-    if let Ok(config_dir) = app.path().app_config_dir() {
+    if let Ok(config_dir) = crate::profile_dir(app) {
         candidates.push(config_dir.join(".env"));
         candidates.push(config_dir.join("yeonsik-note.env"));
     }
@@ -1442,8 +1441,7 @@ fn github_env_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
 }
 
 fn github_config_path(app: &tauri::AppHandle) -> Result<PathBuf, GitHubError> {
-    app.path()
-        .app_config_dir()
+    crate::profile_dir(app)
         .map(|config_dir| config_dir.join(GITHUB_CONFIG_FILE_NAME))
         .map_err(|error| {
             GitHubError::new(
