@@ -12,21 +12,21 @@ function panelProps() {
 }
 
 describe("checklist unsaved editing guards", () => {
-  it("preserves drafts when collapse, completion, deletion, today movement and filters are cancelled", () => {
-    const confirm = vi.fn(() => false);
+  it("preserves drafts when collapse, completion, deletion, today movement and filters are cancelled", async () => {
+    const confirm = vi.fn(async () => false);
     vi.stubGlobal("window", { confirm });
     const props = panelProps();
     let renderer!: ReactTestRenderer;
     act(() => { renderer = create(<ChecklistPanel {...props} />); });
     act(() => renderer.root.findByProps({ "aria-expanded": false }).props.onClick());
     act(() => renderer.root.findByType("textarea").props.onChange({ target: { value: "작성 중인 설명" } }));
-    act(() => renderer.root.findByProps({ "aria-expanded": true }).props.onClick());
-    act(() => renderer.root.findByProps({ "aria-label": "완료 여부" }).props.onChange());
-    act(() => renderer.root.findByProps({ "aria-label": "할 일 삭제" }).props.onClick());
-    act(() => renderer.root.findByProps({ "aria-label": "오늘 할 일로 지정" }).props.onClick());
-    act(() => renderer.root.findByProps({ "aria-label": "할 일 검색" }).props.onChange({ target: { value: "다른 제목" } }));
-    act(() => renderer.root.findByProps({ "aria-label": "할 일 상태 필터" }).props.onChange({ target: { value: "completed" } }));
-    act(() => renderer.root.findByProps({ "aria-label": "할 일 분류 필터" }).props.onChange({ target: { value: "학교" } }));
+    await act(async () => renderer.root.findByProps({ "aria-expanded": true }).props.onClick());
+    await act(async () => renderer.root.findByProps({ "aria-label": "완료 여부" }).props.onChange());
+    await act(async () => renderer.root.findByProps({ "aria-label": "할 일 삭제" }).props.onClick());
+    await act(async () => renderer.root.findByProps({ "aria-label": "오늘 할 일로 지정" }).props.onClick());
+    await act(async () => renderer.root.findByProps({ "aria-label": "할 일 검색" }).props.onChange({ target: { value: "다른 제목" } }));
+    await act(async () => renderer.root.findByProps({ "aria-label": "할 일 상태 필터" }).props.onChange({ target: { value: "completed" } }));
+    await act(async () => renderer.root.findByProps({ "aria-label": "할 일 분류 필터" }).props.onChange({ target: { value: "학교" } }));
     expect(confirm).toHaveBeenCalledTimes(7);
     expect(props.onToggle).not.toHaveBeenCalled();
     expect(props.onDelete).not.toHaveBeenCalled();
@@ -38,18 +38,18 @@ describe("checklist unsaved editing guards", () => {
     act(() => renderer.unmount());
   });
 
-  it("discards drafts only after confirmed filtering and clears dirty registrations", () => {
+  it("discards drafts only after confirmed filtering and clears dirty registrations", async () => {
     const confirm = vi.fn(() => true);
     vi.stubGlobal("window", { confirm });
     let renderer!: ReactTestRenderer;
     act(() => { renderer = create(<ChecklistPanel {...panelProps()} />); });
     act(() => renderer.root.findByProps({ "aria-expanded": false }).props.onClick());
     act(() => renderer.root.findByType("textarea").props.onChange({ target: { value: "버릴 편집" } }));
-    act(() => renderer.root.findByProps({ "aria-label": "할 일 상태 필터" }).props.onChange({ target: { value: "all" } }));
+    await act(async () => renderer.root.findByProps({ "aria-label": "할 일 상태 필터" }).props.onChange({ target: { value: "all" } }));
     expect(renderer.root.findAllByType("textarea")).toHaveLength(0);
     act(() => renderer.root.findByProps({ "aria-expanded": false }).props.onClick());
     expect(renderer.root.findByType("textarea").props.value).toBe("저장된 설명");
-    act(() => renderer.root.findByProps({ "aria-label": "할 일 검색" }).props.onChange({ target: { value: "없는 제목" } }));
+    await act(async () => renderer.root.findByProps({ "aria-label": "할 일 검색" }).props.onChange({ target: { value: "없는 제목" } }));
     expect(confirm).toHaveBeenCalledOnce();
     act(() => renderer.unmount());
   });
@@ -64,10 +64,10 @@ describe("checklist unsaved editing guards", () => {
     act(() => renderer.root.findByProps({ "aria-expanded": false }).props.onClick());
     act(() => renderer.root.findByType("textarea").props.onChange({ target: { value: "저장 실패한 편집" } }));
     await act(async () => renderer.root.findAllByType("button").find(button => button.children.includes("세부 내용 저장"))!.props.onClick());
-    act(() => renderer.root.findByProps({ "aria-expanded": true }).props.onClick());
+    await act(async () => renderer.root.findByProps({ "aria-expanded": true }).props.onClick());
     expect(renderer.root.findByType("textarea").props.value).toBe("저장 실패한 편집");
     act(() => renderer.root.findAllByType("button").find(button => button.children.includes("편집 취소"))!.props.onClick());
-    act(() => renderer.root.findByProps({ "aria-label": "할 일 상태 필터" }).props.onChange({ target: { value: "all" } }));
+    await act(async () => renderer.root.findByProps({ "aria-label": "할 일 상태 필터" }).props.onChange({ target: { value: "all" } }));
     expect(confirm).toHaveBeenCalledOnce();
     act(() => renderer.unmount());
   });

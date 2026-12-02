@@ -1,3 +1,4 @@
+import { confirmUserAction } from "@personal-os/platform/confirm";
 import { useEffect, useMemo, useState } from "react";
 import type {
   BackfillInput,
@@ -131,8 +132,8 @@ export function RecordsPanel({
     setVisibleMonth(selectedDate);
   }, [selectedDate]);
 
-  function openBackfillAction(sourceElement: HTMLElement) {
-    const shouldOpen = window.confirm(
+  async function openBackfillAction(sourceElement: HTMLElement) {
+    const shouldOpen = await confirmUserAction(
       "지난 날짜에 기록을 추가합니다. 이 항목은 누락 보강으로 표시됩니다.",
     );
 

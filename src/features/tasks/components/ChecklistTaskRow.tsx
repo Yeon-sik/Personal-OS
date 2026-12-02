@@ -1,3 +1,4 @@
+import { confirmUserAction } from "@personal-os/platform/confirm";
 import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   CalendarCheck,
@@ -61,8 +62,8 @@ export function ChecklistTaskRow({
     setDetailsDirty(dirty); onDirtyChange?.(task.id, dirty);
   }, [onDirtyChange, task.id]);
   useEffect(() => () => { onDirtyChange?.(task.id, false); }, [onDirtyChange, task.id]);
-  function leaveDetails(work: () => void) {
-    if (detailsDirty && !window.confirm("저장하지 않은 세부 편집을 버리고 계속할까요?")) return;
+  async function leaveDetails(work: () => void) {
+    if (detailsDirty && !await confirmUserAction("저장하지 않은 세부 편집을 버리고 계속할까요?")) return;
     setDetailsOpen(false); reportDirty(false); work();
   }
   const imported = task.origin === "IMPORT" || task.origin === "CHATGPT";

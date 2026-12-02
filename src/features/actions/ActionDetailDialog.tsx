@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { confirmUserAction } from "@personal-os/platform/confirm";
 import type { Task, TaskDetailsChanges } from "../../types";
 import type { PendingRevision } from "@personal-os/data/sync";
 import { ActionDialog, actionButtonClass, actionInputClass } from "./ActionDialog";
@@ -31,8 +32,11 @@ export function ActionDetailDialog({ task, proposal, pending, actions, onClose, 
   const [message, setMessage] = useState("");
   const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(initialForm) || JSON.stringify(details) !== JSON.stringify(initialDetails) || sourceChecked || !detailsValid;
   const changedElsewhere = task.updatedAt !== revision;
-  function confirmDiscard() { return !hasUnsavedChanges || Boolean(message) || window.confirm("저장하지 않은 일정 편집을 버리고 닫을까요?"); }
-  function requestClose() { if (confirmDiscard()) onClose(); }
+  async function withDiscardConsent(proceed: () => void) {
+    if (hasUnsavedChanges && !message && !await confirmUserAction("저장하지 않은 일정 편집을 버리고 닫을까요?")) return;
+    proceed();
+  }
+  function requestClose() { void withDiscardConsent(onClose); }
   function reloadLatest() {
     const nextForm = { ...normalizeActionFields(task), text: task.text, plannedDate: task.plannedDate, dueDate: task.dueDate, dueTime: task.dueTime };
     const nextDetails = { description: task.description ?? "", category: task.category ?? null, checklist: task.checklist ?? [], recurrence: task.recurrence ?? null };
@@ -119,7 +123,7 @@ export function ActionDetailDialog({ task, proposal, pending, actions, onClose, 
             <div className="flex flex-wrap gap-2">
               <button type="submit" disabled={!detailsValid || changedElsewhere} className={actionButtonClass + " bg-teal-700 !text-white hover:!bg-teal-800"}>변경 저장</button>
               <button type="button" className={actionButtonClass} onClick={requestClose}>편집 취소</button>
-              <button type="button" className={actionButtonClass} onClick={() => { if (confirmDiscard()) { onDelete(task.id); onClose(); } }}>일정 삭제</button>
+              <button type="button" className={actionButtonClass} onClick={() => void withDiscardConsent(() => { onDelete(task.id); onClose(); })}>일정 삭제</button>
             </div>
           </fieldset>
         </form>}

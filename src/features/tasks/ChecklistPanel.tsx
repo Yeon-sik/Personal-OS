@@ -1,3 +1,4 @@
+import { confirmUserAction } from "@personal-os/platform/confirm";
 import {
   type FocusEvent as ReactFocusEvent,
   type PointerEvent as ReactPointerEvent,
@@ -70,14 +71,14 @@ export function ChecklistPanel({
       if (!dirtyTaskIds.current.size) setEditingLayout(null);
     }
   }, []);
-  function changeFilter(change: () => void) {
+  async function changeFilter<T extends string>(value: T, apply: (value: T) => void) {
     if (dirtyTaskIds.current.size) {
-      if (!window.confirm("저장하지 않은 세부 편집을 버리고 목록 조건을 바꿀까요?")) return;
+      if (!await confirmUserAction("저장하지 않은 세부 편집을 버리고 목록 조건을 바꿀까요?")) return;
       dirtyTaskIds.current.clear();
       setEditingLayout(null);
       setListRevision(value => value + 1);
     }
-    change();
+    apply(value);
   }
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<TaskListStatus>("open");
@@ -334,17 +335,17 @@ export function ChecklistPanel({
 
       <div className="space-y-2 border-b border-slate-200 p-2 dark:border-neutral-800">
         <label className="block"><span className="sr-only">할 일 검색</span>
-          <input type="search" value={query} onChange={event => changeFilter(() => setQuery(event.target.value))} placeholder="제목으로 찾기" aria-label="할 일 검색"
+          <input type="search" value={query} onChange={event => void changeFilter(event.target.value, setQuery)} placeholder="제목으로 찾기" aria-label="할 일 검색"
             className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-base text-slate-950 focus:border-teal-600 focus:outline-none focus:ring-1 focus:ring-teal-600 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100" />
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label><span className="sr-only">상태</span>
-            <select value={status} onChange={event => changeFilter(() => setStatus(event.target.value as TaskListStatus))} aria-label="할 일 상태 필터" className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-2 text-sm dark:border-neutral-700 dark:bg-neutral-950">
+            <select value={status} onChange={event => void changeFilter(event.target.value as TaskListStatus, setStatus)} aria-label="할 일 상태 필터" className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-2 text-sm dark:border-neutral-700 dark:bg-neutral-950">
               <option value="open">미완료</option><option value="all">전체</option><option value="completed">완료 기록</option><option value="undated">날짜 미정</option><option value="skipped">건너뛴 회차</option>
             </select>
           </label>
           <label><span className="sr-only">분류</span>
-            <select value={category} onChange={event => changeFilter(() => setCategory(event.target.value))} aria-label="할 일 분류 필터" className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-2 text-sm dark:border-neutral-700 dark:bg-neutral-950">
+            <select value={category} onChange={event => void changeFilter(event.target.value, setCategory)} aria-label="할 일 분류 필터" className="min-h-11 w-full rounded-md border border-slate-300 bg-white px-2 text-sm dark:border-neutral-700 dark:bg-neutral-950">
               <option value="all">모든 분류</option><option value="uncategorized">분류 없음</option>
               {[...TASK_CATEGORIES, ...extraCategories].map(value => <option key={value} value={value}>{value}</option>)}
             </select>

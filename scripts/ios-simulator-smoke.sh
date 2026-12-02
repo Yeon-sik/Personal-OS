@@ -2,11 +2,13 @@
 set -euo pipefail
 
 pair=$(xcrun simctl list devices available -j | python3 -c '
-import json,sys
+import json,re,sys
 runtimes=json.load(sys.stdin)["devices"]
 phones=[(r,d) for r,devices in runtimes.items() if ".iOS-27-" in r for d in devices if "iPhone" in d["name"] and d["isAvailable"]]
 if not phones: sys.exit("An installed iOS 27 iPhone simulator is required")
-runtime,device=max(phones,key=lambda p:(p[1]["name"]=="iPhone 17 Pro", tuple(map(int,p[0].split(".iOS-")[1].split("-"))), p[1]["name"]))
+def version(runtime):
+    return tuple(map(int, re.search(r"\.iOS-(\d+(?:-\d+)*)", runtime).group(1).split("-")))
+runtime,device=max(phones,key=lambda p:(p[1]["name"]=="iPhone 17 Pro", version(p[0]), p[1]["name"]))
 print(runtime,device["deviceTypeIdentifier"])')
 read -r runtime model <<< "$pair"
 echo "Testing on $runtime with $model"
