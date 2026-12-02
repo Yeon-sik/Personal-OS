@@ -1,46 +1,40 @@
-import ObjectiveC
 import UIKit
 
-// Tauri owns the application delegate. Add only the optional shortcut selector.
-private final class ShortcutCallback: NSObject {
-    @objc func application(_ application: UIApplication, performActionFor item: UIApplicationShortcutItem,
-                           completionHandler: @escaping (Bool) -> Void) {
-        completionHandler(QuickCaptureShortcut.receive(item))
-    }
-    @objc func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem,
-                           completionHandler: @escaping (Bool) -> Void) {
-        completionHandler(QuickCaptureShortcut.receive(item))
-    }
-}
-
+// Both App Intents and Home Screen actions run in the app process on the main thread.
+// Hold the route until the shared React screen has registered its listener.
+@MainActor
 enum QuickCaptureShortcut {
-    static let identifier = "com.yeonsik.note.quick-capture"
-    private static var pending = false
+    enum Action: String {
+        case capture = "quick-capture"
+        case records = "today-records"
+    }
+
+    private static var pending: [Action] = []
     private static var notify: (() -> Void)?
 
-    static func receive(_ item: UIApplicationShortcutItem) -> Bool {
-        guard item.type == identifier else { return false }
-        pending = true
+    static func request(_ action: Action) {
+        if pending.last != action { pending.append(action) }
         notify?()
-        return true
     }
-    static func take() -> Bool {
-        defer { pending = false }
-        return pending
+
+    static func take() -> [String] {
+        defer { pending.removeAll() }
+        return pending.map(\.rawValue)
     }
+
     static func install(notify: @escaping () -> Void) {
         self.notify = notify
+        // Older installs published the capture item dynamically; both items now ship in Info.plist.
         let app = UIApplication.shared
-        func addCallback(_ object: AnyObject?, _ selector: Selector) {
-            guard let object = object, let cls = object_getClass(object),
-                  let method = class_getInstanceMethod(ShortcutCallback.self, selector) else { return }
-            class_addMethod(cls, selector, method_getImplementation(method), method_getTypeEncoding(method))
+        if let items = app.shortcutItems, items.contains(where: { $0.type == "com.yeonsik.note.quick-capture" }) {
+            app.shortcutItems = items.filter { $0.type != "com.yeonsik.note.quick-capture" }
         }
-        addCallback(app.delegate, #selector(ShortcutCallback.application(_:performActionFor:completionHandler:)))
-        for scene in app.connectedScenes {
-            addCallback(scene.delegate, #selector(ShortcutCallback.windowScene(_:performActionFor:completionHandler:)))
-        }
-        app.shortcutItems = [UIApplicationShortcutItem(type: identifier, localizedTitle: "빠른 입력",
-            localizedSubtitle: nil, icon: UIApplicationShortcutIcon(type: .compose), userInfo: nil)]
+        if !pending.isEmpty { notify() }
     }
 }
+
+@MainActor @_cdecl("personal_os_open_quick_capture")
+public func openQuickCaptureEntry() { QuickCaptureShortcut.request(.capture) }
+
+@MainActor @_cdecl("personal_os_open_today_records")
+public func openTodayRecordsEntry() { QuickCaptureShortcut.request(.records) }

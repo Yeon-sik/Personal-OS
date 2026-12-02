@@ -20,6 +20,25 @@ export interface DesktopQuickCaptureOpenResult {
 }
 
 export type UnlistenQuickCapture = () => void;
+export type NativeEntryAction = "quick-capture" | "today-records";
+
+let iosEntryHandler: ((action: NativeEntryAction) => void) | null = null;
+let iosReads = Promise.resolve();
+const undeliveredEntries: NativeEntryAction[] = [];
+
+function readIOSEntries() {
+  iosReads = iosReads.then(async () => {
+    if (!iosEntryHandler) return;
+    const { invoke } = await import("@tauri-apps/api/core");
+    const actions = await invoke<NativeEntryAction[]>("plugin:personal-mobile|take_quick_capture");
+    undeliveredEntries.push(...actions);
+    // A Strict Mode remount can replace the consumer while this request crosses the bridge.
+    const handler = iosEntryHandler;
+    if (handler) {
+      for (const action of undeliveredEntries.splice(0)) handler(action);
+    }
+  }).catch((error) => { console.error("iOS 앱 진입 동작을 읽지 못했습니다.", error); });
+}
 
 function unsupportedShortcutStatus(): DesktopQuickCaptureShortcutStatus {
   return {
@@ -96,18 +115,19 @@ export async function openDesktopQuickCapture(): Promise<DesktopQuickCaptureOpen
 
 // Tauri event listener도 desktop guard 뒤에서만 붙인다.
 export async function listenForDesktopQuickCaptureOpen(
-  handler: () => void,
+  handler: (action: NativeEntryAction) => void,
 ): Promise<UnlistenQuickCapture> {
   if (getPlatformCapabilities().isIOS) {
-    const { invoke } = await import("@tauri-apps/api/core");
-    let active = true;
-    const consume = async () => {
-      if (await invoke<boolean>("plugin:personal-mobile|take_quick_capture") && active) handler();
+    iosEntryHandler = handler;
+    window.addEventListener("personal-os-quick-capture", readIOSEntries);
+    document.addEventListener("visibilitychange", readIOSEntries);
+    readIOSEntries();
+    return () => {
+      if (iosEntryHandler !== handler) return;
+      iosEntryHandler = null;
+      window.removeEventListener("personal-os-quick-capture", readIOSEntries);
+      document.removeEventListener("visibilitychange", readIOSEntries);
     };
-    const onAction = () => { void consume().catch(console.error); };
-    window.addEventListener("personal-os-quick-capture", onAction);
-    onAction();
-    return () => { active = false; window.removeEventListener("personal-os-quick-capture", onAction); };
   }
   if (!getPlatformCapabilities().isTauriDesktop) {
     return () => undefined;
@@ -115,7 +135,7 @@ export async function listenForDesktopQuickCaptureOpen(
 
   try {
     const { listen } = await import("@tauri-apps/api/event");
-    return await listen(QUICK_CAPTURE_OPEN_EVENT, handler);
+    return await listen(QUICK_CAPTURE_OPEN_EVENT, () => handler("quick-capture"));
   } catch {
     return () => undefined;
   }

@@ -17,6 +17,7 @@ import {
 const SHORTCUT_STORAGE_KEY = "yeonsik-note:quick-capture-shortcut";
 
 interface UseQuickCaptureOptions {
+  onOpenToday: () => void;
   onAddMemo: (date: string, title: string, content: string) => Promise<void>;
   onAddTask: (date: string, text: string) => Promise<void>;
 }
@@ -46,6 +47,7 @@ function persistShortcutPreference(shortcut: string): string {
 export function useQuickCapture({
   onAddMemo,
   onAddTask,
+  onOpenToday,
 }: UseQuickCaptureOptions) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<QuickCaptureMode>("task");
@@ -119,8 +121,13 @@ export function useQuickCapture({
     let cleanup: () => void = () => undefined;
     let isMounted = true;
 
-    void listenForDesktopQuickCaptureOpen(() => {
-      open();
+    void listenForDesktopQuickCaptureOpen((action) => {
+      if (action === "today-records") {
+        close();
+        onOpenToday();
+      } else {
+        open();
+      }
     }).then((unlisten) => {
       if (isMounted) {
         cleanup = unlisten;
@@ -133,7 +140,7 @@ export function useQuickCapture({
       isMounted = false;
       cleanup();
     };
-  }, [open]);
+  }, [close, onOpenToday, open]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {

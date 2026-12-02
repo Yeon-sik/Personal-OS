@@ -36,6 +36,15 @@ final class SystemInteractionTests: AppTestCase {
         add(attachment)
     }
 
+    private func replyToConfirmation(accept: Bool) {
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), app.debugDescription)
+        let labels = accept ? ["OK", "Ok", "Yes", "확인", "예"] : ["Cancel", "No", "취소", "아니요"]
+        let button = alert.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+        XCTAssertTrue(button.exists, alert.debugDescription)
+        button.tap()
+    }
+
     func testNativeTabBarAndLightDarkAppearance() {
         app.launch()
         tab("설정")
@@ -67,25 +76,43 @@ final class SystemInteractionTests: AppTestCase {
         tapContent(past)
         let backfill = app.buttons["누락 보강"].firstMatch
         tapContent(backfill)
-        let alert = app.alerts.firstMatch
-        XCTAssertTrue(alert.waitForExistence(timeout: 10), app.debugDescription)
-        let cancel = alert.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "No", "취소", "아니요"])).firstMatch
-        XCTAssertTrue(cancel.exists, alert.debugDescription)
-        cancel.tap()
+        replyToConfirmation(accept: false)
         let close = app.webViews.buttons["닫기"].firstMatch
         XCTAssertFalse(close.exists, app.debugDescription)
         tapContent(backfill)
-        XCTAssertTrue(alert.waitForExistence(timeout: 10), app.debugDescription)
-        let confirm = alert.buttons.matching(NSPredicate(format: "label IN %@", ["OK", "Ok", "Yes", "확인", "예"])).firstMatch
-        XCTAssertTrue(confirm.exists, alert.debugDescription)
-        confirm.tap()
+        replyToConfirmation(accept: true)
         XCTAssertTrue(close.waitForExistence(timeout: 10), app.debugDescription)
         close.tap()
     }
 
-    func testSpringBoardQuickCaptureAction() {
+    func testCancellingTaskDeletionKeepsUnsavedEdit() {
         app.launch()
-        XCTAssertTrue(app.buttons["빠른 입력 열기"].firstMatch.waitForExistence(timeout: 35), app.debugDescription)
+        let fixture = "Cancel deletion fixture"
+        capture(memo: false, text: fixture)
+        app.launch()
+        tab("기록")
+        tapContent(app.webViews.descendants(matching: .any).matching(identifier: "할 일").firstMatch)
+        let search = app.webViews.descendants(matching: .any).matching(identifier: "할 일 검색").firstMatch
+        tapContent(search)
+        search.typeText(fixture)
+        let done = app.toolbars.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "완료"])).firstMatch
+        if done.exists && done.isHittable { done.tap() }
+        tapContent(app.buttons["설명 · 하위 항목 · 반복 설정"].firstMatch)
+        let draft = app.webViews.descendants(matching: .any).matching(identifier: "새 하위 항목").firstMatch
+        tapContent(draft)
+        draft.typeText("Keep this draft")
+        if done.exists && done.isHittable { done.tap() }
+        let remove = app.buttons["할 일 삭제"].firstMatch
+        tapContent(remove)
+        replyToConfirmation(accept: false)
+        XCTAssertEqual(draft.value as? String, "Keep this draft", app.debugDescription)
+        tapContent(remove)
+        replyToConfirmation(accept: true)
+        let removed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: remove)
+        XCTAssertEqual(XCTWaiter.wait(for: [removed], timeout: 12), .completed, app.debugDescription)
+    }
+
+    private func selectHomeAction(_ label: String) {
         XCUIDevice.shared.press(.home)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let icon = springboard.icons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Yeonsik")).firstMatch
@@ -95,12 +122,48 @@ final class SystemInteractionTests: AppTestCase {
         }
         XCTAssertTrue(icon.exists && icon.isHittable, springboard.debugDescription)
         icon.press(forDuration: 1.2)
-        let action = springboard.descendants(matching: .any).matching(identifier: "빠른 입력").firstMatch
+        let action = springboard.descendants(matching: .any).matching(identifier: label).firstMatch
         XCTAssertTrue(action.waitForExistence(timeout: 8), springboard.debugDescription)
         action.tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), app.debugDescription)
+    }
+
+    func testSpringBoardQuickCaptureAndTodayActions() {
+        app.launch()
+        XCTAssertTrue(app.buttons["빠른 입력 열기"].firstMatch.waitForExistence(timeout: 35), app.debugDescription)
+        selectHomeAction("빠른 입력")
         let field = app.webViews.descendants(matching: .any).matching(identifier: "할 일 입력").firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15), app.debugDescription)
+        let homeTab = app.tabBars.buttons.matching(NSPredicate(format: "label == %@", "홈")).firstMatch
+        let unobstructed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            !homeTab.exists || !homeTab.isHittable
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [unobstructed], timeout: 5), .completed, app.debugDescription)
+        app.terminate()
+        selectHomeAction("오늘 기록")
+        XCTAssertTrue(app.webViews.staticTexts["오늘 일정"].firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+    }
+
+    func testReopensLastRecordsSectionWhenEnabled() {
+        app.launch()
+        tab("설정")
+        let resume = app.webViews.descendants(matching: .any).matching(identifier: "마지막 화면으로 다시 열기").firstMatch
+        tapInSettings(resume)
+        tab("기록")
+        tapContent(app.webViews.descendants(matching: .any).matching(identifier: "메모").firstMatch)
+        let addNote = app.buttons["메모 추가"].firstMatch
+        XCTAssertTrue(addNote.waitForExistence(timeout: 10), app.debugDescription)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(addNote.waitForExistence(timeout: 30), app.debugDescription)
+        tab("설정")
+        tapInSettings(resume)
+        tab("기록")
+        app.terminate()
+        app.launch()
+        let home = app.tabBars.buttons.matching(NSPredicate(format: "label == %@", "홈")).firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(home.isSelected, app.debugDescription)
     }
 
     // The simulator's Files UI may restore its last folder or open at Recents.

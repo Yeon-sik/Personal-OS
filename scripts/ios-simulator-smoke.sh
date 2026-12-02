@@ -38,6 +38,15 @@ sys.exit("Simulator app missing from the Xcode build")
 PY
 )
 codesign --verify "$app"
+test -s "$app/Metadata.appintents/extract.actionsdata"
+python3 - "$app/Info.plist" <<'PY'
+import plistlib, sys
+with open(sys.argv[1], "rb") as plist:
+    items = plistlib.load(plist)["UIApplicationShortcutItems"]
+assert {item["UIApplicationShortcutItemType"] for item in items} >= {
+    "com.yeonsik.note.quick-capture", "com.yeonsik.note.today-records",
+}
+PY
 xcrun simctl install "$device" "$app"
 xcrun simctl launch "$device" com.yeonsik.note
 xcrun simctl terminate "$device" com.yeonsik.note
@@ -56,7 +65,7 @@ verify_records() {
 # Keep independent results when one UI assertion fails. Each destructive reset
 # is limited to the simulator created by this script.
 set +e
-ui_test -skip-testing:SmokeTests/IntegrationTests -resultBundlePath "$suite/result.xcresult"
+ui_test -skip-testing:SmokeTests/IntegrationTests -skip-testing:SmokeTests/NotificationPermissionTests -resultBundlePath "$suite/result.xcresult"
 ui_status=$?
 (
   set -e

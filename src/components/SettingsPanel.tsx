@@ -19,6 +19,7 @@ import { DeadlineNotificationSettingsSection } from "./settings/DeadlineNotifica
 import type { DeadlineNotificationsRuntime } from "../features/deadline-notifications/useDeadlineNotifications";
 
 interface SettingsPanelProps {
+  iosNavigation?: { resumeLastScreen: boolean; setResumeLastScreen: (enabled: boolean) => void };
   activeDevices: Device[];
   authEmail: string | null;
   autostartEnabled: boolean;
@@ -47,6 +48,7 @@ interface SettingsPanelProps {
 }
 
 export function SettingsPanel({
+  iosNavigation,
   activeDevices,
   authEmail,
   autostartEnabled,
@@ -105,7 +107,18 @@ export function SettingsPanel({
           onSignOut={onSignOut}
         />
         <GitHubSettingsSection onRefreshGitHubStatus={onRefreshGitHubStatus} />
-        <DesktopIntegrationSettingsSection
+        {iosNavigation && (
+          <section className="rounded-md border border-slate-200 bg-white p-3 dark:border-neutral-800 dark:bg-black">
+            <h2 className="text-sm font-semibold">iPhone에서 앱 열기</h2>
+            <label className="flex min-h-11 items-center justify-between gap-3 text-sm">
+              마지막 화면으로 다시 열기
+              <input type="checkbox" role="switch" checked={iosNavigation.resumeLastScreen}
+                onChange={event => iosNavigation.setResumeLastScreen(event.currentTarget.checked)} />
+            </label>
+            <p className="text-xs text-slate-600 dark:text-neutral-400">앱을 다시 실행하면 마지막 탭과 기록 메뉴를 엽니다. 홈 화면에서 앱 아이콘을 길게 누르면 빠른 입력과 오늘 기록을 바로 열 수 있습니다.</p>
+          </section>
+        )}
+        {!iosNavigation && <DesktopIntegrationSettingsSection
           autostartEnabled={autostartEnabled}
           autostartSupported={autostartSupported}
           quickCaptureShortcutPreference={quickCaptureShortcutPreference}
@@ -117,7 +130,7 @@ export function SettingsPanel({
             onSaveQuickCaptureShortcutPreference
           }
           onToggleAutostart={onToggleAutostart}
-        />
+        />}
         <ActiveDevicesSettingsSection
           activeDevices={activeDevices}
           currentDeviceId={currentDeviceId}

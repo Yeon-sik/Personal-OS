@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 import WebKit
 import XCTest
 
@@ -34,14 +35,53 @@ final class ProductFlows: XCTestCase {
         let web = try await productView()
         let resource = try XCTUnwrap(Bundle(for: ProductFlows.self).url(forResource: "flows", withExtension: "js"))
         let source = try String(contentsOf: resource, encoding: .utf8)
-        let result = try await web.callAsyncJavaScript(source, arguments: ["flow": name], in: nil, contentWorld: .page)
-        XCTAssertEqual(result as? String, name)
+        do {
+            let result = try await web.callAsyncJavaScript(source, arguments: ["flow": name], in: nil, contentWorld: .page)
+            XCTAssertEqual(result as? String, name)
+        } catch {
+            let error = error as NSError
+            let reason = error.userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription
+            let screen = try? await web.evaluateJavaScript("document.body.innerText.slice(-1200)")
+            throw NSError(domain: "PersonalOSWebTests", code: error.code, userInfo: [
+                NSLocalizedDescriptionKey: "\(name): \(reason)\n\(screen as? String ?? "")",
+            ])
+        }
     }
 
     func testMemoAndTaskEditsCompletionAndDeletion() async throws { try await runFlow("records") }
     func testTaskPlanningRecurrenceAndReorder() async throws { try await runFlow("planning") }
     func testCalendarHealthAndAppearance() async throws { try await runFlow("overview") }
     func testProjectWorkspaceAndWorkstreamEdits() async throws { try await runFlow("projects") }
+    func testPrepareNotificationTime() async throws { try await runFlow("notificationTime") }
+
+    private func notificationRequests(count: Int) async throws -> [UNNotificationRequest] {
+        let deadline = Date().addingTimeInterval(15)
+        var matching: [UNNotificationRequest] = []
+        repeat {
+            let requests: [UNNotificationRequest] = await withCheckedContinuation { continuation in
+                UNUserNotificationCenter.current().getPendingNotificationRequests { continuation.resume(returning: $0) }
+            }
+            matching = requests.filter { $0.content.body.contains("iOS native deadline fixture") }
+            if matching.count == count { break }
+            try await Task.sleep(nanoseconds: 150_000_000)
+        } while Date() < deadline
+        XCTAssertEqual(matching.count, count, "System pending requests: \(matching.map { $0.identifier })")
+        return matching
+    }
+
+    func testSystemNotificationRequestsAndTaskCompletion() async throws {
+        try await runFlow("createDeadline")
+        let requests = try await notificationRequests(count: 4)
+        XCTAssertEqual(Set(requests.map { $0.content.title }), Set(["Personal OS · D-day", "Personal OS · D-1",
+                                                                    "Personal OS · D-2", "Personal OS · D-3"]))
+        for request in requests {
+            let trigger = try XCTUnwrap(request.trigger as? UNTimeIntervalNotificationTrigger)
+            XCTAssertFalse(trigger.repeats)
+            XCTAssertGreaterThan(try XCTUnwrap(trigger.nextTriggerDate()), Date())
+        }
+        try await runFlow("completeDeadline")
+        _ = try await notificationRequests(count: 0)
+    }
 
     func testAccessibilityDynamicTypeResizesHome() async throws {
         let web = try await productView()

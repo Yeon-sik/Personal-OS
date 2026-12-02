@@ -39,7 +39,7 @@ Windows·Android·iOS 앱은 같은 React 화면과 기록·동기화 코드를 
 
 데스크톱 코드는 저장소에 구현되어 있지만 tray, 전역 단축키, 자동 실행, close-to-hide는 설치된 Windows 바이너리에서 별도 수동 smoke가 필요합니다.
 
-모바일에서는 앱 안의 빠른 입력으로 메모와 할 일을 저장합니다. iOS에서는 홈 화면의 앱 아이콘을 길게 눌러 빠른 입력을 열 수 있습니다.
+모바일에서는 앱 안의 빠른 입력으로 메모와 할 일을 저장합니다. iPhone에서는 홈 화면의 앱 아이콘을 길게 눌러 **빠른 입력** 또는 **오늘 기록**을 엽니다. iOS 16 이상에서는 두 동작을 단축어 앱의 개인용 자동화에도 추가할 수 있습니다. 앱 전환기로 돌아오면 작업을 이어갈 수 있고, 설정의 **마지막 화면으로 다시 열기**를 켜면 앱을 종료한 뒤에도 마지막 탭과 기록 메뉴가 복원됩니다. iOS가 앱의 백그라운드 실행을 관리하므로 기기 재시동 후에는 앱이나 단축어를 열어 동기화를 재개합니다.
 
 ### 프로젝트·워크스트림·지식 문서
 
@@ -254,7 +254,9 @@ CashOS 일별 요약은 이 저장소가 생성하지 않는 외부 계약입니
 
 Windows 설정 명령은 MSVC와 WebView2 상태를 표시합니다. Android는 JDK, Android SDK·NDK와 대상 ABI의 Rust 타깃을 준비하고 `JAVA_HOME`, `ANDROID_HOME`, `NDK_HOME`을 설정합니다. Android 설정 명령은 Gradle 프로젝트에 알림과 Keystore 초기화를 적용합니다. x86_64 에뮬레이터용 APK는 `npm run build:android -- --debug --target x86_64 --apk`로 만듭니다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
 
-Mac에서는 Xcode와 iOS 시뮬레이터를 설치한 뒤 `npm run setup:ios`, `npm run dev:ios`를 실행합니다. 설치된 iPhone 시뮬레이터에서 테스트용 메모와 할 일의 재시작 보존을 확인하는 명령은 `bash scripts/ios-simulator-smoke.sh`입니다. 자동 검증은 새 시뮬레이터에서 실행합니다. 실제 iPhone에 설치할 때는 Xcode에서 개발 팀과 해당 기기의 서명을 설정합니다.
+Mac에서는 Xcode 27, iOS 27 iPhone 시뮬레이터 런타임과 XcodeGen을 설치한 뒤 `npm run setup:ios`, `npm run dev:ios`를 실행합니다. iPhone의 기본 탐색은 UIKit 탭 막대이며 시스템 재질, SF Symbols, 라이트·다크 모드와 글자 크기 설정을 사용합니다.
+
+`bash scripts/ios-simulator-smoke.sh`는 전용 시뮬레이터를 만들어 앱 설치, 재설치 후 데이터 보존, 기록·프로젝트 화면, 시스템 파일 선택·공유, 동기화 흐름을 검사합니다. 동기화 테스트는 시뮬레이터가 연결하는 로컬 HTTPS·WebSocket 서버와 합성 계정을 사용합니다. GitHub Actions의 `Native platforms` 실행에서 XCTest 결과 번들과 홈 화면 캡처를 확인할 수 있습니다. 실제 iPhone에 설치할 때는 Xcode에서 개발 팀과 해당 기기의 서명을 설정합니다.
 
 플랫폼별 포트와 출력 디렉터리는 `src-tauri/tauri.*.conf.json`에서 설정합니다. 세 네이티브 대상은 서로 다른 Vite 캐시를 사용하므로 개발 서버를 동시에 실행할 수 있습니다. 모바일 개발 서버는 Tauri가 전달하는 `TAURI_DEV_HOST`에 바인딩됩니다.
 

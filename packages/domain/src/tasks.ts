@@ -1,4 +1,5 @@
 import type { BackfillInput, Task } from "@personal-os/domain/entities";
+import { ACTION_DEFAULTS } from "@personal-os/domain/actions";
 import { createEntityAuditFields } from "@personal-os/domain/backfill";
 import { createId } from "@personal-os/domain/id";
 import { normalizeTaskPlanningFields, taskCompletionFields, validateTaskPlanning } from "@personal-os/domain/task-planning";
@@ -42,6 +43,7 @@ export function createTask(
 
   return {
     ...auditFields,
+    ...ACTION_DEFAULTS,
     ...normalizeTaskPlanningFields({}),
     id: createId(),
     text,

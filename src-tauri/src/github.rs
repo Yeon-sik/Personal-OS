@@ -2030,6 +2030,10 @@ pub async fn github_read_commit_history(
 }
 
 #[cfg(test)]
+#[path = "github_loopback_test.rs"]
+mod loopback_provider;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::sync::{Arc, Mutex};

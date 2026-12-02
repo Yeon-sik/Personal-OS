@@ -6,6 +6,8 @@ mod deadline_alarm;
 mod github;
 mod knowledge_vault;
 mod project_workspace;
+#[cfg(test)]
+mod provider_fixture;
 mod snapshot_store;
 
 fn profile_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {

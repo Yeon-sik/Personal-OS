@@ -163,5 +163,32 @@ async function projects() {
   await wait(() => [...document.querySelectorAll(".os-project-content button")].some(node => node.textContent.includes(stream)), "저장된 워크스트림");
 }
 
-await ({records, planning, overview, projects})[flow]();
+const notificationTask = "iOS native deadline fixture";
+async function notificationTime() {
+  await tab("설정");
+  const clock = () => document.querySelector('[aria-label="마감 알림 시각"]');
+  await wait(() => clock() && !clock().disabled, "알림 시각 설정 가능");
+  await write(clock, "09:11", "알림 시각 설정");
+  await tab("홈");
+  await tab("설정");
+  await wait(() => clock()?.value === "09:11", "저장된 알림 시각");
+}
+async function createDeadline() {
+  await section("할 일");
+  const row = await createTask(notificationTask);
+  await tap("설명 · 하위 항목 · 반복 설정", row);
+  const future = new Date();
+  future.setDate(future.getDate() + 6);
+  const date = [future.getFullYear(), String(future.getMonth() + 1).padStart(2, "0"),
+    String(future.getDate()).padStart(2, "0")].join("-");
+  await write(() => rowFor(notificationTask).querySelector('input[aria-label$=" 마감일"]'), date, "실제 마감일 지정");
+  await wait(() => rowFor(notificationTask)?.innerText.includes("마감 " + date), "마감일 반영");
+}
+async function completeDeadline() {
+  await section("할 일");
+  await click(() => rowFor(notificationTask)?.querySelector('[aria-label="완료 여부"]'), "알림 테스트 작업 완료");
+  await wait(() => !rowFor(notificationTask), "미완료 목록에서 제외");
+}
+
+await ({records, planning, overview, projects, notificationTime, createDeadline, completeDeadline})[flow]();
 return flow;

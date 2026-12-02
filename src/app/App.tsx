@@ -1,7 +1,7 @@
 import { getPlatformCapabilities } from "@personal-os/platform/capabilities";
 import { ProjectWorkspace } from "../features/dev-control/workspace/ProjectWorkspace";
 import type { ProjectWorkspaceSelection } from "../features/dev-control/workspace/projectWorkspaceBridge";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Command, SquarePen } from "lucide-react";
 import type { LocalDataSnapshot } from "../types";
 import { HeaderBar } from "../components/HeaderBar";
@@ -25,7 +25,8 @@ import {
 } from "../features/dev-control/workspace/projectWorkspaceBridge";
 import { useLocalSyncMemo } from "./useLocalSyncMemo";
 import { useThemeMode } from "./useThemeMode";
-import { APP_TAB_LABELS, type AppTab, type RecordSection } from "./navigation";
+import { APP_TAB_LABELS, type RecordSection } from "./navigation";
+import { useAppNavigation } from "./useAppNavigation";
 import { useDeadlineNotifications } from "../features/deadline-notifications/useDeadlineNotifications";
 import { ActionDetailDialog } from "../features/actions/ActionDetailDialog";
 
@@ -36,8 +37,8 @@ export function App() {
   const { setThemeMode, themeMode } = useThemeMode();
   const [inlineWorkspace, setInlineWorkspace] = useState<ProjectWorkspaceSelection | null>(null);
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
-  const [activeView, setActiveView] = useState<AppTab>("home");
-  const [recordSection, setRecordSection] = useState<RecordSection>("all");
+  const { activeView, setActiveView, recordSection, setRecordSection, resumeLastScreen, setResumeLastScreen } =
+    useAppNavigation(getPlatformCapabilities().isIOS);
   const [selectedDate, setSelectedDate] = useState(formatLocalDate());
   const [homeAction, setHomeAction] = useState<{ id: string; scope: string } | null>(null);
   const connectionScope = JSON.stringify([memo.supabaseConfig?.supabaseUrl ?? "local", memo.userId ?? "local", Boolean(memo.isAuthenticated)]);
@@ -90,9 +91,17 @@ export function App() {
     if (!getPlatformCapabilities().isTauriDesktop) { setInlineWorkspace(selection); return; }
     void openWorkspace(selection).catch(error => setWorkspaceError(error?.message ?? "프로젝트 작업 공간을 열지 못했습니다."));
   };
+  const openToday = useCallback(() => {
+    setHomeAction(null);
+    setInlineWorkspace(null);
+    setSelectedDate(formatLocalDate());
+    setRecordSection("all");
+    setActiveView("records");
+  }, [setActiveView, setRecordSection]);
   const quickCapture = useQuickCapture({
     onAddMemo: memo.captureMemo,
     onAddTask: memo.captureTask,
+    onOpenToday: openToday,
   });
   const snapshot: LocalDataSnapshot = useMemo(
     () => ({
@@ -192,6 +201,7 @@ export function App() {
               />
             ) : activeView === "settings" ? (
               <SettingsPanel
+                iosNavigation={getPlatformCapabilities().isIOS ? { resumeLastScreen, setResumeLastScreen } : undefined}
                 deadlineNotifications={deadlineNotifications}
                 activeDevices={memo.activeDevices}
                 authEmail={memo.authEmail}

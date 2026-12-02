@@ -25,17 +25,34 @@ codesign --verify "$host"
 shopt -s nullglob
 runs=("$derived"/Build/Products/*.xctestrun)
 [[ ${#runs[@]} -eq 1 ]]
+status=0
 xcodebuild test-without-building -xctestrun "${runs[0]}" \
   -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
   -skip-testing:ProductWebTests/ProductFlows/testAccessibilityDynamicTypeResizesHome \
-  -resultBundlePath "$suite/web-result.xcresult"
+  -skip-testing:ProductWebTests/ProductFlows/testSystemNotificationRequestsAndTaskCompletion \
+  -resultBundlePath "$suite/web-result.xcresult" || status=1
+
+if fixture=$(xcrun simctl get_app_container "$device" com.yeonsik.smokehost data); then
+  python3 "$suite/verify-vault.py" "$fixture/Documents/Parity Vault" || status=1
+else
+  status=1
+fi
+
+if xcodebuild test -project "$suite/PersonalOSSmoke.xcodeproj" -scheme PersonalOSSmoke \
+  -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+  -only-testing:SmokeTests/NotificationPermissionTests -resultBundlePath "$suite/permission.xcresult"; then
+  xcodebuild test-without-building -xctestrun "${runs[0]}" \
+    -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+    -only-testing:ProductWebTests/ProductFlows/testSystemNotificationRequestsAndTaskCompletion \
+    -resultBundlePath "$suite/notifications.xcresult" || status=1
+else
+  status=1
+fi
 
 xcrun simctl ui "$device" content_size accessibility-large
 trap 'xcrun simctl ui "$device" content_size large' EXIT
 xcodebuild test-without-building -xctestrun "${runs[0]}" \
   -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
   -only-testing:ProductWebTests/ProductFlows/testAccessibilityDynamicTypeResizesHome \
-  -resultBundlePath "$suite/accessibility.xcresult"
-
-fixture=$(xcrun simctl get_app_container "$device" com.yeonsik.smokehost data)
-python3 "$suite/verify-vault.py" "$fixture/Documents/Parity Vault"
+  -resultBundlePath "$suite/accessibility.xcresult" || status=1
+exit "$status"
