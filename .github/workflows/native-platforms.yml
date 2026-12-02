@@ -110,6 +110,24 @@ jobs:
           [[ "$(xcrun --sdk iphonesimulator --show-sdk-version)" == 27.* ]]
           command -v xcodegen || brew install xcodegen
           npm run setup:ios -- --ci
+      - name: Identify the simulator build
+        id: simulator
+        run: |
+          key=$({ xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-build-version; rustc -V; uname -m; git ls-files -s -- src src-tauri packages public scripts/ios-simulator-archive.sh scripts/prepare-ios-entries.mjs scripts/tauri-target.mjs package.json package-lock.json index.html '*.config.*' 'tsconfig*.json'; } | shasum -a 256 | cut -d' ' -f1)
+          echo "key=ios-simulator-archive-v1-$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: archive
+        with:
+          path: ${{ runner.temp }}/ios-archive.app
+          key: ${{ steps.simulator.outputs.key }}
+      - name: Build the iOS 27 app
+        if: steps.archive.outputs.cache-hit != 'true'
+        run: ditto "$(bash scripts/ios-simulator-archive.sh)" "$RUNNER_TEMP/ios-archive.app"
+      - uses: actions/cache/save@v4
+        if: steps.archive.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/ios-archive.app
+          key: ${{ steps.simulator.outputs.key }}
       - name: Compile the simulator test targets
         run: |
           project="$RUNNER_TEMP/ios-test-compile"
@@ -118,7 +136,9 @@ jobs:
           for suite in PersonalOSSmoke ProductWebSmoke; do
             xcodebuild -quiet build-for-testing -project "$project/PersonalOSSmoke.xcodeproj" -scheme "$suite" -destination 'generic/platform=iOS Simulator'
           done
-      - name: Build and launch on an iPhone simulator
+      - name: Run the installed iPhone app
+        env:
+          IOS_SMOKE_APP: ${{ runner.temp }}/ios-archive.app
         run: bash scripts/ios-simulator-smoke.sh
       - name: Export light and dark iPhone screenshots
         if: always()

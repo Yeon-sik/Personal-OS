@@ -39,11 +39,6 @@ if (target === "ios" && process.platform !== "darwin") {
   console.error("iOS 대상은 Xcode가 설치된 macOS에서 실행하세요.");
   process.exit(1);
 }
-if (target === "ios") {
-  // Tauri's iOS plugins all use swift-rs, including upstream dialog and opener.
-  const swiftTools = join(root, "src-tauri/plugins/tauri-plugin-personal-mobile/swift-tools");
-  process.env.PATH = swiftTools + ":" + process.env.PATH;
-}
 if (target === "windows" && process.platform !== "win32") {
   console.error("Windows 대상은 MSVC와 WebView2가 설치된 Windows에서 실행하세요.");
   process.exit(1);

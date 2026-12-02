@@ -30,7 +30,7 @@
     "@js-temporal/polyfill": "0.5.1",
     "@personal-os/data": "1.0.0",
     "@personal-os/domain": "1.0.0",
-    "@tauri-apps/api": "2.11.0",
+    "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-autostart": "^2.5.1",
     "@tauri-apps/plugin-dialog": "^2.7.3",
     "@tauri-apps/plugin-global-shortcut": "^2.3.2",
@@ -42,7 +42,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",
-    "@tauri-apps/cli": "^2.0.0",
+    "@tauri-apps/cli": "2.12.6",
     "@types/node": "^22.10.2",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",

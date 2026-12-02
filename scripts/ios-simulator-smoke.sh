@@ -19,30 +19,17 @@ cleanup() {
   xcrun simctl delete "$device"
 }
 trap cleanup EXIT
-target=aarch64-sim
-if [[ $(uname -m) == x86_64 ]]; then target=x86_64; fi
 xcrun simctl bootstatus "$device" -b
-# Xcode's simulator signing supplies the per-app Keychain identity without a developer account.
-npm run build:ios -- --debug --target "$target" --archive-only --ci
-app=$(python3 - <<'PY'
-import os, pathlib, plistlib, sys
-roots=[pathlib.Path("src-tauri/gen/apple"), pathlib.Path.home()/"Library/Developer/Xcode/DerivedData", pathlib.Path.home()/"Library/Developer/Xcode/Archives"]
-for root in roots:
-    for path in sorted(root.glob("**/*.xcarchive/Products/Applications/*.app/Info.plist"), key=lambda p: p.stat().st_mtime, reverse=True):
-        with path.open("rb") as file:
-            info=plistlib.load(file)
-        if info.get("CFBundleIdentifier")=="com.yeonsik.note" and "iPhoneSimulator" in info.get("CFBundleSupportedPlatforms", []) and info.get("DTSDKName", "").startswith("iphonesimulator27."):
-            print(path.parent.resolve())
-            sys.exit(0)
-sys.exit("Simulator app missing from the Xcode build")
-PY
-)
+app=${IOS_SMOKE_APP:-}
+if [[ -z "$app" ]]; then app=$(bash scripts/ios-simulator-archive.sh); fi
 codesign --verify "$app"
 test -s "$app/Metadata.appintents/extract.actionsdata"
 python3 - "$app/Info.plist" <<'PY'
 import plistlib, sys
 with open(sys.argv[1], "rb") as plist:
-    items = plistlib.load(plist)["UIApplicationShortcutItems"]
+    info = plistlib.load(plist)
+assert info["UIApplicationSceneManifest"]["UISceneConfigurations"]["UIWindowSceneSessionRoleApplication"][0]["UISceneDelegateClassName"] == "TaoSceneDelegate"
+items = info["UIApplicationShortcutItems"]
 assert {item["UIApplicationShortcutItemType"] for item in items} >= {
     "com.yeonsik.note.quick-capture", "com.yeonsik.note.today-records",
 }
