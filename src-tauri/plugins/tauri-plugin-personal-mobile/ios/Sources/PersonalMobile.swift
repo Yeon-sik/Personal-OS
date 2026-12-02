@@ -22,6 +22,7 @@ final class PersonalMobile: Plugin, UIDocumentPickerDelegate, UNUserNotification
     private var activeVault: URL?
     private var picking: Invoke?
     private weak var mainWebview: WKWebView?
+    @MainActor private lazy var navigation = AppTabBar()
 
     override func load(webview: WKWebView) {
         if mainWebview == nil { mainWebview = webview }
@@ -35,6 +36,15 @@ final class PersonalMobile: Plugin, UIDocumentPickerDelegate, UNUserNotification
 
     @objc func takeQuickCapture(_ invoke: Invoke) {
         DispatchQueue.main.async { invoke.resolve(QuickCaptureShortcut.take()) }
+    }
+
+    @objc func setTabBar(_ invoke: Invoke) throws {
+        let state = try invoke.parseArgs(AppTabBar.State.self)
+        DispatchQueue.main.async {
+            guard let webview = self.mainWebview else { invoke.reject("메인 화면을 찾을 수 없습니다."); return }
+            self.navigation.apply(state, to: webview)
+            invoke.resolve()
+        }
     }
 
     @objc func permission(_ invoke: Invoke) {

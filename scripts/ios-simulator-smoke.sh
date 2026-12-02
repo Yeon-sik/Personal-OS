@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-pair=$(xcrun simctl list devices available -j | python3 -c '
+pair=$(xcrun simctl list runtimes -j | python3 -c '
 import json,re,sys
-runtimes=json.load(sys.stdin)["devices"]
-phones=[(r,d) for r,devices in runtimes.items() if ".iOS-27-" in r for d in devices if "iPhone" in d["name"] and d["isAvailable"]]
+runtimes=json.load(sys.stdin)["runtimes"]
+phones=[(r,d) for r in runtimes if ".iOS-27-" in r["identifier"] and r["isAvailable"] for d in r.get("supportedDeviceTypes",[]) if d["name"].startswith("iPhone")]
 if not phones: sys.exit("An installed iOS 27 iPhone simulator is required")
-def version(runtime):
-    return tuple(map(int, re.search(r"\.iOS-(\d+(?:-\d+)*)", runtime).group(1).split("-")))
-runtime,device=max(phones,key=lambda p:(p[1]["name"]=="iPhone 17 Pro", version(p[0]), p[1]["name"]))
-print(runtime,device["deviceTypeIdentifier"])')
+runtime,device=max(phones,key=lambda p:(p[1]["name"] in ("iPhone 17 Pro","iPhone 18 Pro"), "Duo" not in p[1]["name"], tuple(map(int,re.findall(r"\d+",p[0]["version"]))), p[1]["name"]))
+print(runtime["identifier"],device["identifier"])')
 read -r runtime model <<< "$pair"
 echo "Testing on $runtime with $model"
 device=$(xcrun simctl create "Personal OS smoke $$" "$model" "$runtime")
-cleanup() { xcrun simctl shutdown "$device" >/dev/null 2>&1 || true; xcrun simctl delete "$device"; }
+fixture_dir=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/personal-os-fixture.XXXXXX")
+cleanup() {
+  if [[ -f "$fixture_dir/pid" ]]; then kill "$(cat "$fixture_dir/pid")" 2>/dev/null || true; fi
+  rm -f "$fixture_dir/ca.key" "$fixture_dir/leaf.key"
+  xcrun simctl shutdown "$device" >/dev/null 2>&1 || true
+  xcrun simctl delete "$device"
+}
 trap cleanup EXIT
 target=aarch64-sim
 if [[ $(uname -m) == x86_64 ]]; then target=x86_64; fi
@@ -40,24 +44,41 @@ xcrun simctl terminate "$device" com.yeonsik.note
 suite=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/personal-os-smoke.XXXXXX")
 cp -R scripts/ios-smoke/. "$suite"
 (cd "$suite" && xcodegen generate)
-xcodebuild test -project "$suite/PersonalOSSmoke.xcodeproj" -scheme PersonalOSSmoke \
-  -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
-  -resultBundlePath "$suite/result.xcresult" || {
-    xcrun xcresulttool get test-results tests --path "$suite/result.xcresult" || true
-    exit 1
-  }
+ui_test() {
+  xcodebuild test -project "$suite/PersonalOSSmoke.xcodeproj" -scheme PersonalOSSmoke \
+    -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO "$@"
+}
 verify_records() {
   local container
   container=$(xcrun simctl get_app_container "$device" com.yeonsik.note data)
   python3 scripts/ios-smoke/verify-storage.py "$container"
 }
-before_reinstall=$(verify_records)
-xcrun simctl install "$device" "$app"
-xcrun simctl launch "$device" com.yeonsik.note
-xcrun simctl terminate "$device" com.yeonsik.note
-after_reinstall=$(verify_records)
-if [[ "$before_reinstall" != "$after_reinstall" ]]; then
-  echo "Record or device identity changed across the in-place reinstall." >&2
-  exit 1
-fi
-echo "Verified the native memo, task and device identity after termination and an in-place reinstall."
+# Keep independent results when one UI assertion fails. Each destructive reset
+# is limited to the simulator created by this script.
+set +e
+ui_test -skip-testing:SmokeTests/IntegrationTests -resultBundlePath "$suite/result.xcresult"
+ui_status=$?
+(
+  set -e
+  before_reinstall=$(verify_records)
+  xcrun simctl install "$device" "$app"
+  xcrun simctl launch "$device" com.yeonsik.note
+  xcrun simctl terminate "$device" com.yeonsik.note
+  after_reinstall=$(verify_records)
+  [[ "$before_reinstall" == "$after_reinstall" ]]
+  echo "Verified the native memo, task and device identity after termination and an in-place reinstall."
+)
+restore_status=$?
+bash scripts/ios-smoke/web-tests.sh "$device" "$app" "$suite"
+web_status=$?
+(
+  set -e
+  xcrun simctl uninstall "$device" com.yeonsik.note
+  xcrun simctl install "$device" "$app"
+  bash scripts/ios-smoke-fixtures/start.sh "$device" "$fixture_dir"
+  ui_test -only-testing:SmokeTests/IntegrationTests -resultBundlePath "$suite/integration.xcresult"
+  node scripts/ios-smoke-fixtures/verify.mjs "$fixture_dir/evidence.json"
+)
+integration_status=$?
+echo "Exit codes: UIKit=$ui_status reinstall=$restore_status WebView=$web_status local-integration=$integration_status"
+[[ $ui_status == 0 && $restore_status == 0 && $web_status == 0 && $integration_status == 0 ]]

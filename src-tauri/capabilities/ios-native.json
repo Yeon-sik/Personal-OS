@@ -11,6 +11,7 @@
     "personal-mobile:allow-cancel",
     "personal-mobile:allow-pick-vault",
     "personal-mobile:allow-share-markdown",
-    "personal-mobile:allow-take-quick-capture"
+    "personal-mobile:allow-take-quick-capture",
+    "personal-mobile:allow-set-tab-bar"
   ]
 }

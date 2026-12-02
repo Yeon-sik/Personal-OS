@@ -49,7 +49,7 @@ export function HomePanel({ snapshot, syncStatus, onOpenRecords, onOpenProjects,
   ];
 
   return (
-    <section aria-label="홈" className="h-full min-h-0 overflow-y-auto pr-1">
+    <section aria-label="홈" className="os-home h-full min-h-0 overflow-y-auto pr-1">
       <div className="mx-auto max-w-6xl space-y-4 pb-6">
         <section aria-labelledby="home-today-heading" className="rounded-md border border-slate-300 bg-slate-950 p-4 text-white dark:border-neutral-800 dark:bg-neutral-950">
           <div className="flex flex-wrap items-start justify-between gap-3">

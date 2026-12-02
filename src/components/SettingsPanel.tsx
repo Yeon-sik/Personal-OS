@@ -74,8 +74,8 @@ export function SettingsPanel({
   deadlineNotifications,
 }: SettingsPanelProps) {
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-slate-300 bg-white dark:border-neutral-800 dark:bg-black">
-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 px-3 text-sm font-semibold text-slate-900 dark:border-neutral-800 dark:text-neutral-100">
+    <section className="os-settings flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-slate-300 bg-white dark:border-neutral-800 dark:bg-black">
+      <div className="os-settings-heading flex h-11 shrink-0 items-center gap-2 border-b border-slate-200 px-3 text-sm font-semibold text-slate-900 dark:text-neutral-100">
         <Settings
           className="h-4 w-4 text-slate-600 dark:text-neutral-300"
           aria-hidden="true"
@@ -83,7 +83,7 @@ export function SettingsPanel({
         <span>설정</span>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+      <div className="os-settings-groups min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
         <AppearanceSettingsSection
           themeMode={themeMode}
           onChangeThemeMode={onChangeThemeMode}

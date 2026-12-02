@@ -696,7 +696,7 @@ export function DbEditorApp() {
   }, [editor.loadProjects, patVerified, resources.projects.status]);
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col bg-slate-100 text-slate-900 dark:bg-black dark:text-neutral-100">
+    <div className="os-db-editor flex h-full min-h-0 w-full flex-col bg-slate-100 text-slate-900 dark:bg-black dark:text-neutral-100">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-300 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-950">
         {getPlatformCapabilities().isIOS && <button type="button" className="min-h-11 px-3"
           onClick={() => void import("@tauri-apps/api/window").then(({ getCurrentWindow }) => getCurrentWindow().close())

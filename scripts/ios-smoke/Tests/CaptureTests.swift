@@ -1,6 +1,6 @@
 import XCTest
 
-final class CaptureTests: XCTestCase {
+class AppTestCase: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "com.yeonsik.note")
 
     // WKWebView exposes clipped controls as hittable. The Settings panel also
@@ -53,6 +53,9 @@ final class CaptureTests: XCTestCase {
         app.terminate()
     }
 
+}
+
+final class CaptureTests: AppTestCase {
     func testEditorHasAnIsolatedLocalKeychainAndCanReturnHome() {
         continueAfterFailure = false
         app.launch()

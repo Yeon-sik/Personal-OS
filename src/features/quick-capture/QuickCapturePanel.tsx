@@ -147,7 +147,7 @@ export function QuickCapturePanel({
         aria-modal="true"
         aria-label="빠른 입력"
         onKeyDown={handlePanelKeyDown}
-        className="w-full max-w-[420px] rounded-lg border border-white/10 bg-neutral-950/95 p-3 text-white shadow-2xl shadow-black/50 backdrop-blur-xl max-sm:rounded-b-none max-sm:rounded-t-lg max-sm:pb-[calc(0.75rem+var(--app-safe-bottom))]"
+        className="os-capture-sheet w-full max-w-[420px] rounded-lg border border-white/10 bg-neutral-950/95 p-3 text-white shadow-2xl shadow-black/50 backdrop-blur-xl max-sm:rounded-b-none max-sm:rounded-t-lg max-sm:pb-[calc(0.75rem+var(--app-safe-bottom))]"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -171,7 +171,7 @@ export function QuickCapturePanel({
           </button>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 rounded-md border border-white/10 bg-black p-1">
+        <div className="os-capture-modes mt-3 grid grid-cols-2 rounded-md border border-white/10 bg-black p-1">
           <button
             type="button"
             onClick={() => onModeChange("task")}

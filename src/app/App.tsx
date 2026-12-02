@@ -2,7 +2,7 @@ import { getPlatformCapabilities } from "@personal-os/platform/capabilities";
 import { ProjectWorkspace } from "../features/dev-control/workspace/ProjectWorkspace";
 import type { ProjectWorkspaceSelection } from "../features/dev-control/workspace/projectWorkspaceBridge";
 import { useMemo, useState } from "react";
-import { Command } from "lucide-react";
+import { Command, SquarePen } from "lucide-react";
 import type { LocalDataSnapshot } from "../types";
 import { HeaderBar } from "../components/HeaderBar";
 import { BottomNavigation } from "../components/BottomNavigation";
@@ -30,6 +30,7 @@ import { useDeadlineNotifications } from "../features/deadline-notifications/use
 import { ActionDetailDialog } from "../features/actions/ActionDetailDialog";
 
 export function App() {
+  const CaptureIcon = getPlatformCapabilities().isIOS ? SquarePen : Command;
   const memo = useLocalSyncMemo();
   const github = useGitHubIntegration();
   const { setThemeMode, themeMode } = useThemeMode();
@@ -331,7 +332,7 @@ export function App() {
           aria-label="빠른 입력 열기"
           title="빠른 입력"
         >
-          <Command className="h-5 w-5" aria-hidden="true" />
+          <CaptureIcon className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <QuickCapturePanel

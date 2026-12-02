@@ -110,8 +110,24 @@ jobs:
           npm run setup:ios -- --ci
       - name: Build and launch on an iPhone simulator
         run: bash scripts/ios-simulator-smoke.sh
+      - name: Export light and dark iPhone screenshots
+        if: always()
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for result in "$RUNNER_TEMP"/personal-os-smoke.*/result.xcresult; do
+            xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/ios-attachments"
+            python3 scripts/ios-smoke/export-screens.py "$RUNNER_TEMP/ios-attachments" "$RUNNER_TEMP/ios-screens"
+          done
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: ios-ui-result
-          path: ${{ runner.temp }}/personal-os-smoke.*/result.xcresult
+          name: ios-27-screens
+          path: ${{ runner.temp }}/ios-screens/*.png
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-27-test-results
+          path: ${{ runner.temp }}/personal-os-smoke.*/*.xcresult
+          retention-days: 7

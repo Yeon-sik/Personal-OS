@@ -8,6 +8,7 @@ fn main() {
         "pick_vault",
         "share_markdown",
         "take_quick_capture",
+        "set_tab_bar",
     ])
     .ios_path("ios")
     .build();
