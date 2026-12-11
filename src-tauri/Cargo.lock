@@ -5980,7 +5980,6 @@ version = "1.0.0"
 dependencies = [
  "android-native-keyring-store",
  "apple-native-keyring-store",
- "jni",
  "keyring",
  "keyring-core",
  "reqwest 0.12.28",
