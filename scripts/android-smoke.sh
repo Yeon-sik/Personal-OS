@@ -33,6 +33,8 @@ diagnose() {
   adb shell dumpsys webviewupdate >&2 || true
   adb shell cat /proc/net/unix | grep 'webview_devtools_remote' >&2 || true
   adb forward --list >&2 || true
+  # Tauri's Rust panic message is reported in the main log before the JNI abort.
+  adb logcat -d -b main -t 500 -s RustStdoutStderr RustPanic AndroidRuntime System.err >&2 || true
   adb logcat -d -b crash -t 120 >&2 || true
 }
 
