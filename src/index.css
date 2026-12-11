@@ -196,6 +196,17 @@ textarea {
   font: inherit;
 }
 
+/* iOS zooms smaller text fields on focus and can move the save button off screen. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    :root textarea,
+    :root input:not([type]),
+    :root input:is([type="text"], [type="email"], [type="password"], [type="search"], [type="url"], [type="number"]) {
+      font-size: 16px;
+    }
+  }
+}
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,

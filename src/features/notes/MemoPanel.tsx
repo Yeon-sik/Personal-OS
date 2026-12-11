@@ -155,7 +155,7 @@ export function MemoPanel({
                     <button
                       type="button"
                       onClick={() => onDelete(note.id)}
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-700 group-hover:opacity-100 dark:text-neutral-500 dark:hover:bg-red-950/50 dark:hover:text-red-300"
+                      className="os-memo-delete inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 opacity-0 transition hover:bg-red-50 hover:text-red-700 group-hover:opacity-100 focus-visible:opacity-100 dark:text-neutral-500 dark:hover:bg-red-950/50 dark:hover:text-red-300"
                       title="메모 삭제"
                       aria-label="메모 삭제"
                     >

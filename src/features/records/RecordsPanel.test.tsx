@@ -1,8 +1,8 @@
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LocalDataSnapshot, Task } from "../../types";
-import type { FitnessNutritionSummaryV1 } from "../fitness-summary/fitnessNutritionContract";
-import type { SyncStatus } from "../../lib/sync/syncTypes";
+import type { FitnessNutritionSummaryV1 } from "@personal-os/data/fitness-nutrition";
+import type { SyncStatus } from "@personal-os/data/sync";
 import { QuickActionOverlay } from "../command-center/quickActions/QuickActionOverlay";
 import { RecordCalendar } from "./RecordCalendar";
 import { RecordsPanel } from "./RecordsPanel";
@@ -177,15 +177,15 @@ describe("RecordsPanel calendar-first record hub", () => {
     expect(rendered).toContain("개별 메뉴와 원본 식사 정보는 Fitness App에서 확인하세요.");
   });
 
-  it("retains the past-date confirmation and backfill mode", () => {
+  it("waits for native consent and retains the past-date backfill mode", async () => {
     const { renderer } = renderPanel("2026-10-01");
     const source = { focus: vi.fn() } as unknown as HTMLElement;
     const selected = renderer.root.findByType(SelectedDateRecords);
-    vi.mocked(window.confirm).mockReturnValueOnce(false);
-    act(() => selected.props.onOpenBackfillAction(source));
+    vi.mocked(window.confirm).mockResolvedValueOnce(false);
+    await act(async () => selected.props.onOpenBackfillAction(source));
     expect(renderer.root.findAllByType(QuickActionOverlay)).toHaveLength(0);
 
-    act(() => selected.props.onOpenBackfillAction(source));
+    await act(async () => selected.props.onOpenBackfillAction(source));
     expect(window.confirm).toHaveBeenCalledTimes(2);
     expect(renderer.root.findByType(QuickActionOverlay).props.isBackfill).toBe(true);
     expect(renderer.root.findByType(QuickActionOverlay).props.selectedDate).toBe("2026-10-01");
